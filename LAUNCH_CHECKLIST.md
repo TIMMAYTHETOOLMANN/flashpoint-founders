@@ -8,15 +8,25 @@ Before publishing as a live purchasable service, set:
 - `intakeEndpoint`: `"/api/intake"` (backed by `functions/api/intake.js` + `INTAKE_WEBHOOK_URL` secret in Cloudflare Pages) **or** set `externalIntakeUrl` to a vetted HTTPS form provider.
 - `supportEmail`: A real, monitored support email address.
 
-## 2. Deploy to Cloudflare Pages ($0)
-- **Build output directory:** `storefront` (no build command).
-- **Pages Functions:** `functions/api/intake.js` is automatically deployed by Cloudflare Pages when deploying from the repository root with build output directory `storefront`.
-- Set `INTAKE_WEBHOOK_URL` in Cloudflare Pages → **Settings → Environment variables**.
+## 2. Intake Payload & Destination (`functions/api/intake.js`)
+`POST /api/intake` validates fields, consent, honeypot, and résumé file (`<= 5 MB`, `.pdf/.doc/.docx/.txt`), then forwards `multipart/form-data` to `INTAKE_WEBHOOK_URL` with:
+- `fullName`, `email`, `paymentRef`, `jobUrl`, `notes`
+- `processingConsent` (`"accepted"`), `policyConsent` (`"accepted"`), `consentVersion`, `submittedAt` (server UTC ISO timestamp)
+- `resumeFile` (original filename and binary contents)
 
-## 3. Commercial Launch Validation
-- [ ] $5 per application package description is consistent across `index.html`, `intake.html`, `terms.html`, and Stripe.
-- [ ] Checkout button is active and routes to the live Stripe Payment Link.
-- [ ] Stripe payment return routes to `/intake.html`.
-- [ ] Test intake submission (`POST /api/intake` or external HTTPS form) reaches the intended destination.
-- [ ] Customer files are processed in an isolated order folder separate from personal `profile.json`, `vault.enc`, and `flashpoint.db`.
-- [ ] Support contact information is real and monitored.
+**Security rule:** Verify access controls, retention, and deletion on your chosen `INTAKE_WEBHOOK_URL` destination before enabling live intake. Never log résumé contents or expose `INTAKE_WEBHOOK_URL` in frontend JS.
+
+## 3. Manual Payment Verification Procedure (Initial Launch)
+1. Customer completes the **$5** Stripe Payment Link and submits `/intake.html`.
+2. **Do not treat `paymentRef` or form submission as proof of payment.**
+3. Open **Stripe Dashboard → Payments** and manually confirm a **Succeeded ($5.00)** charge matching the customer's email or receipt reference before starting fulfillment.
+4. *(Future milestone)* Automated Stripe checkout/webhook verification can be added later once server-side Stripe secrets and order storage are introduced.
+
+## 4. Deploy & Verify on Cloudflare Pages Staging ($0)
+- **Build output directory:** `storefront` (no build command); `functions/api/intake.js` deploys automatically.
+- Set `INTAKE_WEBHOOK_URL` in Cloudflare Pages → **Settings → Environment variables**.
+- Run end-to-end staging tests against the deployed Cloudflare URL:
+  - [ ] Valid `POST /api/intake` succeeds and `resumeFile` arrives intact at `INTAKE_WEBHOOK_URL` and can be retrieved and deleted.
+  - [ ] Missing/false consent, missing fields, invalid email, `http://` job URL, empty/oversized/unsupported file, and honeypot trigger return `400`.
+  - [ ] Missing `INTAKE_WEBHOOK_URL` returns `503`; failed/unreachable upstream returns `502` without exposing secrets.
+  - [ ] Live `$5` Stripe checkout routes to `/intake.html` and manual payment confirmation succeeds.

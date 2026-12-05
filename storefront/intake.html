@@ -23,10 +23,15 @@
   <main class="container page-shell">
     <div class="eyebrow">Post-Checkout Intake</div>
     <h1 style="font-size: clamp(1.6rem, 3vw, 2.1rem); margin-bottom: 10px;">Submit Your Application Materials</h1>
-    <p style="color: var(--silver); margin-bottom: 24px; max-width: 62ch;">
+    <p style="color: var(--silver); margin-bottom: 18px; max-width: 62ch;">
       After completing your $5 Stripe checkout, provide your target job posting and existing r&eacute;sum&eacute; below.
       Submissions are sent directly over HTTPS; r&eacute;sum&eacute; files are never placed in URL parameters or browser local storage.
     </p>
+
+    <div class="notice-box" style="margin-bottom: 22px;">
+      <strong>Manual Payment Verification:</strong> Submitting this form does not automatically confirm payment.
+      Orders are accepted for fulfillment only after we manually locate and verify your $5 payment in Stripe.
+    </div>
 
     <div id="external-intake-banner" class="card" style="display:none; margin-bottom: 24px; border-color: var(--gold-border);">
       <h2 style="font-size: 1.1rem; margin-bottom: 8px;">Hosted Intake Form Active</h2>
@@ -40,40 +45,49 @@
     </div>
 
     <form id="intake-form" class="card" novalidate>
+      <input type="hidden" name="consentVersion" value="2026-12-05-v1" />
+
+      <!-- Honeypot field for spam mitigation -->
+      <div style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;" aria-hidden="true">
+        <label for="website">Leave this field blank</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
       <div class="form-group">
         <label for="full-name">Full Name</label>
-        <input id="full-name" name="fullName" type="text" required autocomplete="name" placeholder="Jordan Vance" />
+        <input id="full-name" name="fullName" type="text" required maxlength="120" autocomplete="name" placeholder="Jordan Vance" />
       </div>
 
       <div class="form-group">
         <label for="email">Delivery Email</label>
-        <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
-        <div class="form-hint">Use the same email address entered at Stripe checkout so we can match your order.</div>
+        <input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" />
+        <div class="form-hint">Use the same email address entered at Stripe checkout so we can match your payment.</div>
       </div>
 
       <div class="form-group">
-        <label for="payment-ref">Stripe Payment Reference (optional)</label>
-        <input id="payment-ref" name="paymentRef" type="text" placeholder="Receipt number or checkout session reference" />
+        <label for="payment-ref">Customer-Provided Payment Reference (optional)</label>
+        <input id="payment-ref" name="paymentRef" type="text" maxlength="120" placeholder="Stripe receipt number or checkout email note" />
+        <div class="form-hint">Used only to help match your intake to your Stripe transaction; not proof of payment.</div>
       </div>
 
       <div class="form-group">
         <label for="job-url">Target Job Posting URL (HTTPS)</label>
-        <input id="job-url" name="jobUrl" type="url" required placeholder="https://boards.greenhouse.io/company/jobs/12345" />
+        <input id="job-url" name="jobUrl" type="url" required maxlength="2048" placeholder="https://boards.greenhouse.io/company/jobs/12345" />
       </div>
 
       <div class="form-group">
         <label for="resume-file">Existing R&eacute;sum&eacute; Upload</label>
         <input id="resume-file" name="resumeFile" type="file" required accept=".pdf,.doc,.docx,.txt" />
-        <div class="form-hint">Accepted formats: PDF, DOC, DOCX, or TXT. Maximum file size: 5 MB.</div>
+        <div class="form-hint">Accepted formats: PDF, DOC, DOCX, or TXT. Non-empty file, maximum size: 5 MB.</div>
       </div>
 
       <div class="form-group">
         <label for="notes">Additional Context (optional)</label>
-        <textarea id="notes" name="notes" rows="3" placeholder="Work authorization status, preferred location, or specific projects to emphasize..."></textarea>
+        <textarea id="notes" name="notes" rows="3" maxlength="2000" placeholder="Work authorization status, preferred location, or specific projects to emphasize..."></textarea>
       </div>
 
       <label class="checkbox-row">
-        <input id="consent-check" type="checkbox" required />
+        <input id="consent-check" name="processingConsent" value="accepted" type="checkbox" required />
         <span>
           I authorize FLASHPOINT to process my submitted r&eacute;sum&eacute; and target job posting to prepare one
           human-reviewed application package, and I acknowledge there is no guarantee of employment or automated submission.
@@ -81,7 +95,7 @@
       </label>
 
       <label class="checkbox-row">
-        <input id="policy-check" type="checkbox" required />
+        <input id="policy-check" name="policyConsent" value="accepted" type="checkbox" required />
         <span>
           I have read and agree to the <a href="privacy.html" style="text-decoration:underline;">Privacy Policy</a>
           and <a href="terms.html" style="text-decoration:underline;">Terms of Service</a>.
@@ -175,9 +189,13 @@
       }
 
       const lowerName = file.name.toLowerCase();
-      const validExt = ALLOWED_EXT.some((ext) => lowerName.endsWith(ext));
-      if (!validExt) {
+      if (!ALLOWED_EXT.some((ext) => lowerName.endsWith(ext))) {
         showFeedback("error", "Unsupported file type. Upload a PDF, DOC, DOCX, or TXT file.");
+        return;
+      }
+
+      if (file.size <= 0) {
+        showFeedback("error", "Uploaded résumé file is empty.");
         return;
       }
 
@@ -196,12 +214,21 @@
           body
         });
 
-        if (!response.ok) {
-          throw new Error("Server returned status " + response.status);
+        let payload = null;
+        try {
+          payload = await response.json();
+        } catch (_) {}
+
+        if (!response.ok || !payload || !payload.ok) {
+          const errMsg = (payload && payload.error) || ("Server returned status " + response.status);
+          throw new Error(errMsg);
         }
 
         form.reset();
-        showFeedback("success", "Intake received. We will review your materials and follow up at your delivery email.");
+        showFeedback(
+          "success",
+          "Intake received. Your order will enter fulfillment once your $5 Stripe payment is manually verified."
+        );
       } catch (err) {
         showFeedback("error", "Submission failed (" + err.message + "). Please try again or contact support.");
       } finally {

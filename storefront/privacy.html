@@ -24,31 +24,33 @@
     <p>Effective Date: December 5, 2026</p>
 
     <h2>1. Information Collected</h2>
-    <p>When you purchase and submit an intake for FLASHPOINT Founder's Edition, we collect only the information required to prepare your application package:</p>
+    <p>When you submit the intake form for FLASHPOINT Founder's Edition, we collect only the information you enter:</p>
     <ul>
-      <li>Contact details (full name and delivery email address).</li>
-      <li>Your submitted r&eacute;sum&eacute;, target job posting URL, and optional context notes.</li>
-      <li>Payment confirmation metadata provided by Stripe (we do not collect or store payment card numbers).</li>
+      <li>Full name, delivery email address, and optional customer-provided payment reference note.</li>
+      <li>Target job posting URL, uploaded r&eacute;sum&eacute; file, optional context notes, and affirmative consent records (`processingConsent`, `policyConsent`, `consentVersion`, and submission timestamp).</li>
     </ul>
+    <p>Payment card details are collected and processed directly by Stripe on Stripe's checkout page; this storefront does not collect or store card numbers or run an automated Stripe webhook.</p>
 
     <h2>2. Purpose of Processing</h2>
     <p>
-      Submitted materials are used solely to analyze the target job posting, tailor your r&eacute;sum&eacute; and cover letter
-      from facts you provide, map application fields, and perform human readiness review before delivering your package.
+      Submitted materials are used solely to verify your payment manually, analyze the target job posting,
+      tailor your r&eacute;sum&eacute; and cover letter from facts you provide, map application fields, and deliver your package.
     </p>
 
-    <h2>3. Third-Party Processors</h2>
+    <h2>3. Data Recipients &amp; Third-Party Processors</h2>
     <ul>
-      <li><strong>Stripe:</strong> Processes payments under Stripe's privacy and PCI-DSS security controls.</li>
-      <li><strong>Cloudflare Pages:</strong> Serves static storefront files and handles intake form transport over HTTPS.</li>
-      <li><strong>AI &amp; Document Tooling:</strong> Model providers or local processing tools used strictly to draft and format your materials. We do not sell your personal data.</li>
+      <li><strong>Stripe:</strong> Independently processes your $5 payment under Stripe's privacy and PCI-DSS controls.</li>
+      <li><strong>Cloudflare Pages:</strong> Serves static storefront files and runs the `/api/intake` function that forwards your intake payload over HTTPS to the operator's configured intake destination (`INTAKE_WEBHOOK_URL`).</li>
+      <li><strong>Operator Fulfillment &amp; AI Tooling:</strong> The operator retrieves your intake from the configured intake destination and may pass job-posting and r&eacute;sum&eacute; text to AI model providers or local document-generation tools strictly to prepare your application materials. We do not sell your personal data.</li>
     </ul>
 
     <h2>4. Data Retention &amp; Deletion Procedure</h2>
     <p>
-      Submitted files and generated deliverables are retained only for fulfilling your order and handling follow-up questions
-      or revisions. To request deletion of your submitted materials at any time, email our published support contact from the
-      delivery email address used on your order, and we will remove your order folder manually and confirm completion.
+      Retention and deletion are currently handled manually by the operator rather than through an automated deletion system.
+      Submitted intake files and generated deliverables are kept only while fulfilling your order and handling follow-up questions
+      for that package. To request deletion of your submitted materials, email our published support contact from the delivery email
+      used on your order; the operator will manually remove your order files from the intake destination and local fulfillment folder
+      and reply to confirm.
     </p>
   </main>
 
