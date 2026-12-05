@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Intake — FLASHPOINT Founder's Edition</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">F</span>
+        <span>FLASHPOINT</span>
+        <span class="edition-pill">Founder's Edition</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html#demo">Live Demo</a>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+      <a href="index.html#pricing" class="btn btn-secondary btn-sm">Back to Storefront</a>
+    </div>
+  </header>
+
+  <main class="container page-shell">
+    <div class="eyebrow">Post-Checkout Intake</div>
+    <h1 style="font-size: 2rem; margin-bottom: 10px;">Submit Your Application Package Details</h1>
+    <p style="color: var(--text-muted); margin-bottom: 28px;">
+      After completing your $5 Stripe checkout, submit your target job posting and background details below.
+      Your files are processed in an isolated workspace and never shared or used to train public models.
+    </p>
+
+    <div id="external-intake-banner" class="card" style="display:none; margin-bottom: 24px; border-color: rgba(59,130,246,0.4);">
+      <h3>External Intake Form Active</h3>
+      <p style="margin-bottom: 14px;">Click below to open our hosted intake form and upload your résumé securely.</p>
+      <a id="external-intake-link" href="#" target="_blank" rel="noopener" class="btn btn-primary">Open Secure Intake Form</a>
+    </div>
+
+    <form id="intake-form" class="card">
+      <div class="form-group">
+        <label for="full-name">Full Name</label>
+        <input id="full-name" name="fullName" type="text" required placeholder="Alex Morgan" />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Delivery Email (same email used at Stripe checkout)</label>
+        <input id="email" name="email" type="email" required placeholder="alex@example.com" />
+      </div>
+
+      <div class="form-group">
+        <label for="stripe-ref">Stripe Receipt / Order Reference (optional)</label>
+        <input id="stripe-ref" name="stripeRef" type="text" placeholder="e.g. cs_live_... or last 4 digits / receipt ID" />
+      </div>
+
+      <div class="form-group">
+        <label for="job-url">Target Job Posting URL</label>
+        <input id="job-url" name="jobUrl" type="url" required placeholder="https://boards.greenhouse.io/company/jobs/12345" />
+      </div>
+
+      <div class="form-group">
+        <label for="resume-text">Paste Your Current Résumé / Experience Summary</label>
+        <textarea id="resume-text" name="resumeText" rows="8" required placeholder="Paste your current résumé text, work history, skills, and education..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="notes">Special Instructions or Screening Context (optional)</label>
+        <textarea id="notes" name="notes" rows="3" placeholder="Work authorization status, preferred location, or specific projects to highlight..."></textarea>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" required />
+        <span>
+          I consent to FLASHPOINT processing my submitted résumé and job posting details solely to prepare my
+          application package, and I acknowledge that FLASHPOINT is a human-reviewed early-access service with
+          no promise of employment or guaranteed application submission.
+        </span>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" required />
+        <span>
+          I have read and agree to the <a href="privacy.html" style="text-decoration:underline;">Privacy Policy</a>
+          (including 30-day automatic deletion upon request) and <a href="terms.html" style="text-decoration:underline;">Terms of Service</a>.
+        </span>
+      </label>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
+        Prepare Intake Submission
+      </button>
+
+      <div id="intake-result" class="disclaimer-box" style="display:none; margin-top: 16px; border-color: rgba(16,185,129,0.4); color: #d1fae5;"></div>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; <span id="year"></span> FLASHPOINT · Founder's Edition</div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const extUrl = (window.FLASHPOINT_CONFIG && window.FLASHPOINT_CONFIG.externalIntakeUrl || "").trim();
+    if (extUrl) {
+      document.getElementById("external-intake-banner").style.display = "block";
+      document.getElementById("external-intake-link").href = extUrl;
+    }
+
+    document.getElementById("intake-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      const supportEmail = (window.FLASHPOINT_CONFIG && window.FLASHPOINT_CONFIG.supportEmail) || "support@flashpoint-career.example";
+      const subject = encodeURIComponent("FLASHPOINT Intake: " + data.fullName + " (" + (data.stripeRef || "Founder's Edition") + ")");
+      const body = encodeURIComponent(
+        "Name: " + data.fullName + "\n" +
+        "Email: " + data.email + "\n" +
+        "Stripe Ref: " + (data.stripeRef || "N/A") + "\n" +
+        "Target Job URL: " + data.jobUrl + "\n\n" +
+        "Notes:\n" + (data.notes || "None") + "\n\n" +
+        "Resume:\n" + data.resumeText
+      );
+      const resultBox = document.getElementById("intake-result");
+      resultBox.style.display = "block";
+      resultBox.innerHTML =
+        "<strong>Intake Ready:</strong> Static storefront mode does not store your data on a server. " +
+        "<a href='mailto:" + supportEmail + "?subject=" + subject + "&body=" + body + "' style='text-decoration:underline; color:#60a5fa;'>Click here to send via your email client</a>, " +
+        "or configure <code>externalIntakeUrl</code> in <code>config.js</code> with your Google Form link.";
+    });
+  </script>
+</body>
+</html>
