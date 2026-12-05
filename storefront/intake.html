@@ -14,88 +14,91 @@
         <span>FLASHPOINT</span>
         <span class="edition-pill">Founder's Edition</span>
       </a>
-      <nav class="nav-links">
-        <a href="index.html#demo">Live Demo</a>
-        <a href="index.html#pricing">Pricing</a>
-        <a href="privacy.html">Privacy</a>
-      </nav>
-      <a href="index.html#pricing" class="btn btn-secondary btn-sm">Back to Storefront</a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-secondary btn-sm">Back to Storefront</a>
+      </div>
     </div>
   </header>
 
   <main class="container page-shell">
-    <div class="eyebrow">Post-Checkout Onboarding &middot; 15-Day Pass</div>
-    <h1 style="font-size: 2rem; margin-bottom: 10px;">Activate Your 15-Day Full-Stack Access</h1>
-    <p style="color: var(--text-muted); margin-bottom: 28px;">
-      After completing your $5 Stripe checkout, submit your baseline résumé, target roles, and outreach preferences below
-      to spin up your isolated 15-day FLASHPOINT workspace.
+    <div class="eyebrow">Post-Checkout Intake</div>
+    <h1 style="font-size: clamp(1.6rem, 3vw, 2.1rem); margin-bottom: 10px;">Submit Your Application Materials</h1>
+    <p style="color: var(--silver); margin-bottom: 24px; max-width: 62ch;">
+      After completing your $5 Stripe checkout, provide your target job posting and existing r&eacute;sum&eacute; below.
+      Submissions are sent directly over HTTPS; r&eacute;sum&eacute; files are never placed in URL parameters or browser local storage.
     </p>
 
-    <div id="external-intake-banner" class="card" style="display:none; margin-bottom: 24px; border-color: rgba(59,130,246,0.4);">
-      <h3>External Intake Form Active</h3>
-      <p style="margin-bottom: 14px;">Click below to open our hosted intake form and upload your résumé securely.</p>
-      <a id="external-intake-link" href="#" target="_blank" rel="noopener" class="btn btn-primary">Open Secure Intake Form</a>
+    <div id="external-intake-banner" class="card" style="display:none; margin-bottom: 24px; border-color: var(--gold-border);">
+      <h2 style="font-size: 1.1rem; margin-bottom: 8px;">Hosted Intake Form Active</h2>
+      <p style="margin-bottom: 14px;">Submit your r&eacute;sum&eacute; and target job link through our vetted HTTPS intake form.</p>
+      <a id="external-intake-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Intake Form</a>
     </div>
 
-    <form id="intake-form" class="card">
+    <div id="endpoint-warning" class="notice-box warn" style="display:none; margin-bottom: 20px;" role="status">
+      Intake submission is not yet active: configure an HTTPS <code>intakeEndpoint</code> (such as <code>/api/intake</code>)
+      or <code>externalIntakeUrl</code> in <code>storefront/config.js</code> before accepting live customer submissions.
+    </div>
+
+    <form id="intake-form" class="card" novalidate>
       <div class="form-group">
         <label for="full-name">Full Name</label>
-        <input id="full-name" name="fullName" type="text" required placeholder="Alex Morgan" />
+        <input id="full-name" name="fullName" type="text" required autocomplete="name" placeholder="Jordan Vance" />
       </div>
 
       <div class="form-group">
-        <label for="email">Delivery Email (same email used at Stripe checkout)</label>
-        <input id="email" name="email" type="email" required placeholder="alex@example.com" />
+        <label for="email">Delivery Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+        <div class="form-hint">Use the same email address entered at Stripe checkout so we can match your order.</div>
       </div>
 
       <div class="form-group">
-        <label for="stripe-ref">Stripe Receipt / Order Reference (optional)</label>
-        <input id="stripe-ref" name="stripeRef" type="text" placeholder="e.g. cs_live_... or last 4 digits / receipt ID" />
+        <label for="payment-ref">Stripe Payment Reference (optional)</label>
+        <input id="payment-ref" name="paymentRef" type="text" placeholder="Receipt number or checkout session reference" />
       </div>
 
       <div class="form-group">
-        <label for="job-url">Target Job Posting URL</label>
+        <label for="job-url">Target Job Posting URL (HTTPS)</label>
         <input id="job-url" name="jobUrl" type="url" required placeholder="https://boards.greenhouse.io/company/jobs/12345" />
       </div>
 
       <div class="form-group">
-        <label for="resume-text">Paste Your Current Résumé / Experience Summary</label>
-        <textarea id="resume-text" name="resumeText" rows="8" required placeholder="Paste your current résumé text, work history, skills, and education..."></textarea>
+        <label for="resume-file">Existing R&eacute;sum&eacute; Upload</label>
+        <input id="resume-file" name="resumeFile" type="file" required accept=".pdf,.doc,.docx,.txt" />
+        <div class="form-hint">Accepted formats: PDF, DOC, DOCX, or TXT. Maximum file size: 5 MB.</div>
       </div>
 
       <div class="form-group">
-        <label for="notes">Special Instructions or Screening Context (optional)</label>
-        <textarea id="notes" name="notes" rows="3" placeholder="Work authorization status, preferred location, or specific projects to highlight..."></textarea>
+        <label for="notes">Additional Context (optional)</label>
+        <textarea id="notes" name="notes" rows="3" placeholder="Work authorization status, preferred location, or specific projects to emphasize..."></textarea>
       </div>
 
       <label class="checkbox-row">
-        <input type="checkbox" required />
+        <input id="consent-check" type="checkbox" required />
         <span>
-          I consent to FLASHPOINT processing my submitted résumé and job posting details solely to prepare my
-          application package, and I acknowledge that FLASHPOINT is a human-reviewed early-access service with
-          no promise of employment or guaranteed application submission.
+          I authorize FLASHPOINT to process my submitted r&eacute;sum&eacute; and target job posting to prepare one
+          human-reviewed application package, and I acknowledge there is no guarantee of employment or automated submission.
         </span>
       </label>
 
       <label class="checkbox-row">
-        <input type="checkbox" required />
+        <input id="policy-check" type="checkbox" required />
         <span>
           I have read and agree to the <a href="privacy.html" style="text-decoration:underline;">Privacy Policy</a>
-          (including 30-day automatic deletion upon request) and <a href="terms.html" style="text-decoration:underline;">Terms of Service</a>.
+          and <a href="terms.html" style="text-decoration:underline;">Terms of Service</a>.
         </span>
       </label>
 
-      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
-        Prepare Intake Submission
+      <button id="submit-btn" type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
+        Submit Intake Materials
       </button>
 
-      <div id="intake-result" class="disclaimer-box" style="display:none; margin-top: 16px; border-color: rgba(16,185,129,0.4); color: #d1fae5;"></div>
+      <div id="intake-feedback" class="notice-box" style="display:none; margin-top: 16px;" role="status" aria-live="polite"></div>
     </form>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div>&copy; <span id="year"></span> FLASHPOINT · Founder's Edition</div>
+      <div>&copy; <span id="year"></span> FLASHPOINT &middot; Founder's Edition</div>
       <div class="footer-links">
         <a href="index.html">Home</a>
         <a href="privacy.html">Privacy Policy</a>
@@ -108,31 +111,103 @@
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
 
-    const extUrl = (window.FLASHPOINT_CONFIG && window.FLASHPOINT_CONFIG.externalIntakeUrl || "").trim();
-    if (extUrl) {
-      document.getElementById("external-intake-banner").style.display = "block";
-      document.getElementById("external-intake-link").href = extUrl;
+    const cfg = window.FLASHPOINT_CONFIG || {};
+    const form = document.getElementById("intake-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const feedback = document.getElementById("intake-feedback");
+    const endpointWarning = document.getElementById("endpoint-warning");
+    const extBanner = document.getElementById("external-intake-banner");
+    const extLink = document.getElementById("external-intake-link");
+
+    const MAX_FILE_BYTES = 5 * 1024 * 1024;
+    const ALLOWED_EXT = [".pdf", ".doc", ".docx", ".txt"];
+
+    if (cfg.externalIntakeUrl) {
+      extBanner.style.display = "block";
+      extLink.href = cfg.externalIntakeUrl;
     }
 
-    document.getElementById("intake-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const data = Object.fromEntries(new FormData(e.target).entries());
-      const supportEmail = (window.FLASHPOINT_CONFIG && window.FLASHPOINT_CONFIG.supportEmail) || "support@flashpoint-career.example";
-      const subject = encodeURIComponent("FLASHPOINT Intake: " + data.fullName + " (" + (data.stripeRef || "Founder's Edition") + ")");
-      const body = encodeURIComponent(
-        "Name: " + data.fullName + "\n" +
-        "Email: " + data.email + "\n" +
-        "Stripe Ref: " + (data.stripeRef || "N/A") + "\n" +
-        "Target Job URL: " + data.jobUrl + "\n\n" +
-        "Notes:\n" + (data.notes || "None") + "\n\n" +
-        "Resume:\n" + data.resumeText
-      );
-      const resultBox = document.getElementById("intake-result");
-      resultBox.style.display = "block";
-      resultBox.innerHTML =
-        "<strong>Intake Ready:</strong> Static storefront mode does not store your data on a server. " +
-        "<a href='mailto:" + supportEmail + "?subject=" + subject + "&body=" + body + "' style='text-decoration:underline; color:#60a5fa;'>Click here to send via your email client</a>, " +
-        "or configure <code>externalIntakeUrl</code> in <code>config.js</code> with your Google Form link.";
+    if (!cfg.intakeEndpoint) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Intake Endpoint Pending Configuration";
+      if (!cfg.externalIntakeUrl) {
+        endpointWarning.style.display = "block";
+      }
+    }
+
+    function showFeedback(kind, message) {
+      feedback.className = "notice-box " + kind;
+      feedback.textContent = message;
+      feedback.style.display = "block";
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      feedback.style.display = "none";
+
+      if (!cfg.intakeEndpoint) {
+        showFeedback("error", "Intake endpoint is not configured.");
+        return;
+      }
+
+      const fullName = document.getElementById("full-name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const jobUrlRaw = document.getElementById("job-url").value.trim();
+      const fileInput = document.getElementById("resume-file");
+      const file = fileInput.files && fileInput.files[0];
+      const consentOk = document.getElementById("consent-check").checked;
+      const policyOk = document.getElementById("policy-check").checked;
+
+      if (!fullName || !email || !jobUrlRaw || !file || !consentOk || !policyOk) {
+        showFeedback("error", "Please complete all required fields, attach your résumé, and confirm both consent checkboxes.");
+        return;
+      }
+
+      try {
+        const parsedJobUrl = new URL(jobUrlRaw);
+        if (parsedJobUrl.protocol !== "https:") {
+          showFeedback("error", "Target job posting URL must start with https://.");
+          return;
+        }
+      } catch (_) {
+        showFeedback("error", "Please enter a valid target job posting URL.");
+        return;
+      }
+
+      const lowerName = file.name.toLowerCase();
+      const validExt = ALLOWED_EXT.some((ext) => lowerName.endsWith(ext));
+      if (!validExt) {
+        showFeedback("error", "Unsupported file type. Upload a PDF, DOC, DOCX, or TXT file.");
+        return;
+      }
+
+      if (file.size > MAX_FILE_BYTES) {
+        showFeedback("error", "File exceeds the 5 MB size limit.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+
+      try {
+        const body = new FormData(form);
+        const response = await fetch(cfg.intakeEndpoint, {
+          method: "POST",
+          body
+        });
+
+        if (!response.ok) {
+          throw new Error("Server returned status " + response.status);
+        }
+
+        form.reset();
+        showFeedback("success", "Intake received. We will review your materials and follow up at your delivery email.");
+      } catch (err) {
+        showFeedback("error", "Submission failed (" + err.message + "). Please try again or contact support.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Intake Materials";
+      }
     });
   </script>
 </body>

@@ -20,42 +20,44 @@
 
   <main class="container page-shell legal-content">
     <div class="eyebrow">Privacy &amp; Data Handling</div>
-    <h1 style="font-size: 2rem; margin-bottom: 14px;">Privacy Policy</h1>
+    <h1 style="font-size: clamp(1.6rem, 3vw, 2.1rem); margin-bottom: 12px;">Privacy Policy</h1>
     <p>Effective Date: December 5, 2026</p>
 
-    <h2>1. Information We Collect</h2>
-    <p>When you purchase a FLASHPOINT Founder's Edition application package, we collect only the information needed to fulfill your order:</p>
+    <h2>1. Information Collected</h2>
+    <p>When you purchase and submit an intake for FLASHPOINT Founder's Edition, we collect only the information required to prepare your application package:</p>
     <ul>
-      <li>Contact information (name and email address) provided at checkout or intake.</li>
-      <li>Your submitted résumé, career details, and target job posting URL.</li>
-      <li>Payment confirmation metadata from Stripe (we never see or store your full card number).</li>
+      <li>Contact details (full name and delivery email address).</li>
+      <li>Your submitted r&eacute;sum&eacute;, target job posting URL, and optional context notes.</li>
+      <li>Payment confirmation metadata provided by Stripe (we do not collect or store payment card numbers).</li>
     </ul>
 
-    <h2>2. How Your Data Is Used &amp; Isolated</h2>
+    <h2>2. Purpose of Processing</h2>
     <p>
-      Each customer's intake documents are processed in an isolated workspace separate from other users and internal environments.
-      We do not sell your personal information, and we do not use your résumé or personal details to train public AI models.
+      Submitted materials are used solely to analyze the target job posting, tailor your r&eacute;sum&eacute; and cover letter
+      from facts you provide, map application fields, and perform human readiness review before delivering your package.
     </p>
 
-    <h2>3. Retention &amp; Deletion</h2>
-    <p>
-      Customer intake files and generated deliverables are retained only as long as necessary to deliver your package and support follow-up revisions
-      (up to 30 days by default), after which they are permanently deleted. You may request immediate deletion at any time by emailing our support address.
-    </p>
-
-    <h2>4. Third-Party Processors</h2>
+    <h2>3. Third-Party Processors</h2>
     <ul>
-      <li><strong>Stripe:</strong> Processes payments under Stripe's own privacy and PCI-DSS security standards.</li>
-      <li><strong>Cloudflare Pages:</strong> Serves static storefront assets.</li>
+      <li><strong>Stripe:</strong> Processes payments under Stripe's privacy and PCI-DSS security controls.</li>
+      <li><strong>Cloudflare Pages:</strong> Serves static storefront files and handles intake form transport over HTTPS.</li>
+      <li><strong>AI &amp; Document Tooling:</strong> Model providers or local processing tools used strictly to draft and format your materials. We do not sell your personal data.</li>
     </ul>
+
+    <h2>4. Data Retention &amp; Deletion Procedure</h2>
+    <p>
+      Submitted files and generated deliverables are retained only for fulfilling your order and handling follow-up questions
+      or revisions. To request deletion of your submitted materials at any time, email our published support contact from the
+      delivery email address used on your order, and we will remove your order folder manually and confirm completion.
+    </p>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div>&copy; <span id="year"></span> FLASHPOINT · Founder's Edition</div>
+      <div>&copy; <span id="year"></span> FLASHPOINT &middot; Founder's Edition</div>
       <div class="footer-links">
         <a href="index.html">Home</a>
-        <a href="intake.html">Customer Intake</a>
+        <a href="intake.html">Intake</a>
         <a href="terms.html">Terms of Service</a>
       </div>
     </div>

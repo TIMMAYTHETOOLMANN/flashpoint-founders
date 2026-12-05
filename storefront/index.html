@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FLASHPOINT — Founder's Edition | Autonomous Career Leverage</title>
-  <meta name="description" content="15-day full-stack access to FLASHPOINT: full automation, email monitoring, automated responses, résumé & cover letter refinement, and automated outreach for $5." />
+  <title>FLASHPOINT Founder's Edition | AI-Assisted Application Preparation</title>
+  <meta name="description" content="FLASHPOINT analyzes job opportunities, adapts your application materials, and prepares your application package for $5. Human-reviewed, no recurring billing." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,344 +15,237 @@
         <span>FLASHPOINT</span>
         <span class="edition-pill">Founder's Edition</span>
       </a>
-      <nav class="nav-links">
-        <a href="#demo">Command Center</a>
-        <a href="#how-it-works">Full Stack</a>
-        <a href="#pricing">15-Day Pass</a>
-        <a href="intake.html">Onboarding</a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#product">Product</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
       </nav>
-      <a href="#pricing" class="btn btn-primary btn-sm">15-Day Access — $5</a>
+
+      <div class="nav-actions">
+        <a href="#pricing" class="btn btn-primary btn-sm nav-cta-desktop">Prepare My Application</a>
+        <button
+          id="menu-toggle"
+          class="menu-toggle"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
+      <div class="mobile-drawer-links">
+        <a href="#product">Product</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <a href="#pricing" class="btn btn-primary" style="width: 100%;">Prepare My Application</a>
     </div>
   </header>
 
   <main>
     <section class="hero">
       <div class="container">
-        <div class="eyebrow">Founder's Edition &middot; 15-Day Full-Stack Access</div>
-        <h1>Your career, running at full leverage.</h1>
-        <p>
-          Stop spending your evenings filling out forms and chasing inboxes. Put yourself at the center of an
-          autonomous career engine—full application automation, 24/7 email monitoring, automated responses,
-          résumé &amp; cover letter refinement, and automated outreach—working even when you're away from your machine.
+        <div class="eyebrow">FLASHPOINT &middot; Founder's Edition</div>
+        <h1>Stop fighting application forms. Start focusing on the opportunity.</h1>
+        <p class="hero-sub">
+          FLASHPOINT analyzes job opportunities, adapts your application materials, and helps you navigate the
+          application process with AI-assisted precision.
         </p>
         <div class="hero-actions">
-          <a href="#pricing" class="btn btn-primary">Unlock 15-Day Full Access — $5</a>
-          <a href="#demo" class="btn btn-secondary">See Your Command Center</a>
+          <a href="#pricing" class="btn btn-primary">Prepare My Application</a>
+          <a href="#how-it-works" class="btn btn-secondary">See How It Works</a>
+        </div>
+        <div class="hero-offer-note">
+          <strong>$5</strong> Founder's introductory offer &middot; One application package. Human-reviewed. No employment guarantees.
         </div>
         <div class="trust-row">
-          <span><i class="dot-gold"></i> Full automation &amp; outreach</span>
-          <span><i class="dot-gold"></i> 24/7 inbox radar &amp; replies</span>
-          <span><i class="dot-gold"></i> Zero fabricated claims</span>
+          <span>Your application. Your experience. Your next move.</span>
+          <span>&bull;</span>
+          <span>Nothing submitted without your authorization</span>
         </div>
       </div>
     </section>
 
-    <section id="demo" class="demo-section">
+    <section id="demo" class="section">
       <div class="container">
         <div class="section-head">
-          <h2>This Could Be You — Built Around the Candidate</h2>
-          <p>A personal command center where every application, reply, interview, and follow-up orbits your verified identity.</p>
+          <h2>Interactive Product Demonstration</h2>
+          <p>Inspect how FLASHPOINT turns a single job posting and your existing résumé into a verified, ready-to-submit application package.</p>
         </div>
 
-        <div class="showcase-stage">
-          <div class="showcase-underglow"></div>
-          <div class="app-shell">
-            <aside class="app-sidebar">
-              <div>
-                <div class="sidebar-brand">
-                  <span class="brand-mark">F</span>
-                  <span>FLASHPOINT</span>
+        <div class="workspace-frame">
+          <div class="workspace-bar">
+            <div class="workspace-title">FLASHPOINT / APPLICATION WORKSPACE</div>
+            <span class="demo-badge">Interactive Demo &middot; Illustrative Data</span>
+          </div>
+
+          <div class="workspace-body">
+            <div class="workspace-nav" role="tablist" aria-label="Application workflow stages">
+              <button class="demo-tab" role="tab" aria-selected="true" aria-controls="panel-01" id="tab-01" data-panel="panel-01">
+                <span class="tab-num">01</span>
+                <span>Job Analysis</span>
+              </button>
+              <button class="demo-tab" role="tab" aria-selected="false" aria-controls="panel-02" id="tab-02" data-panel="panel-02">
+                <span class="tab-num">02</span>
+                <span>Application Preparation</span>
+              </button>
+              <button class="demo-tab" role="tab" aria-selected="false" aria-controls="panel-03" id="tab-03" data-panel="panel-03">
+                <span class="tab-num">03</span>
+                <span>Submission Control</span>
+              </button>
+            </div>
+
+            <div class="workspace-content">
+              <div class="demo-panel active" role="tabpanel" id="panel-01" aria-labelledby="tab-01">
+                <div class="panel-header">
+                  <div>
+                    <div class="panel-kicker">01 / JOB ANALYSIS &middot; ILLUSTRATIVE</div>
+                    <div class="panel-title">Manufacturing Automation Engineer</div>
+                    <div class="panel-sub">Example job posting &middot; Demonstration data only</div>
+                  </div>
+                  <span class="pill pill-blue">Illustrative Sample</span>
                 </div>
-                <div class="sidebar-label">MENU</div>
-                <div class="sidebar-nav">
-                  <button class="demo-tab active" data-tab="overview">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                    <span>Dashboard</span>
-                  </button>
-                  <button class="demo-tab" data-tab="analysis">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                    <span>Email Radar</span>
-                  </button>
-                  <button class="demo-tab" data-tab="tailoring">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
-                    <span>My Résumé</span>
-                  </button>
-                  <button class="demo-tab" data-tab="mapping">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></svg>
-                    <span>Auto Outreach</span>
-                  </button>
+                <div class="status-rows">
+                  <div class="status-row">
+                    <div>
+                      <div class="status-row-label">Required experience</div>
+                      <div class="status-row-note">Core role years &amp; domain background compared against candidate history</div>
+                    </div>
+                    <span class="pill pill-green">Matched</span>
+                  </div>
+                  <div class="status-row">
+                    <div>
+                      <div class="status-row-label">Technical competencies</div>
+                      <div class="status-row-note">Controls, Python, and systems integration keywords mapped to verified facts</div>
+                    </div>
+                    <span class="pill pill-blue">Reviewed</span>
+                  </div>
+                  <div class="status-row">
+                    <div>
+                      <div class="status-row-label">Application requirements</div>
+                      <div class="status-row-note">Form fields, document constraints, and screening prompts structured</div>
+                    </div>
+                    <span class="pill pill-gold">Extracted</span>
+                  </div>
                 </div>
+                <p class="demo-footnote">Note: Sample workflow shown for demonstration purposes; not a guarantee of interview or hiring outcomes.</p>
               </div>
 
-              <div class="sidebar-footer">
-                <div class="mode-row">
-                  <span class="toggle-pill"></span>
-                  <span>Autopilot On</span>
-                </div>
-                <a href="#pricing" class="sidebar-cta">15-Day Pass — $5</a>
-              </div>
-            </aside>
-
-            <div class="app-main">
-              <div class="app-topbar">
-                <div class="topbar-user">
-                  <img src="assets/candidate-portrait.jpg" alt="Candidate Avatar" class="avatar-thumb" />
-                  <div class="app-topbar-title">Welcome back — Your Career OS is active</div>
-                </div>
-                <div class="topbar-controls">
-                  <div class="icon-circle" title="Inbound Signals">&#128276;</div>
-                  <div class="role-pill">Candidate &middot; 15-Day Pass &#9662;</div>
-                </div>
-              </div>
-
-              <!-- 5-Column KPI Strip -->
-              <div class="kpi-grid-5">
-                <div class="kpi-card">
-                  <div class="kpi-top">
-                    <div class="kpi-label">Answers<br />Received</div>
-                    <div class="arrow-circle">&#8599;</div>
+              <div class="demo-panel" role="tabpanel" id="panel-02" aria-labelledby="tab-02">
+                <div class="panel-header">
+                  <div>
+                    <div class="panel-kicker">02 / APPLICATION PREPARATION &middot; ILLUSTRATIVE</div>
+                    <div class="panel-title">Tailored Materials &amp; Fact Verification</div>
+                    <div class="panel-sub">Example output package &middot; Demonstration data only</div>
                   </div>
-                  <div class="kpi-value">88</div>
+                  <span class="pill pill-blue">Illustrative Sample</span>
                 </div>
-                <div class="kpi-card">
-                  <div class="kpi-top">
-                    <div class="kpi-label">Planned<br />Interviews</div>
-                    <div class="arrow-circle">&#8599;</div>
+                <div class="status-rows">
+                  <div class="status-row">
+                    <div>
+                      <div class="status-row-label">R&eacute;sum&eacute; customization</div>
+                      <div class="status-row-note">Single-column, ATS-parseable PDF aligned to the target role</div>
+                    </div>
+                    <span class="pill pill-green">Prepared</span>
                   </div>
-                  <div class="kpi-value">8</div>
-                </div>
-                <div class="kpi-card">
-                  <div class="kpi-top">
-                    <div class="kpi-label">Awaiting<br />Response</div>
-                    <div class="arrow-circle">&#8599;</div>
+                  <div class="status-row">
+                    <div>
+                      <div class="status-row-label">Cover letter</div>
+                      <div class="status-row-note">Role-specific letter highlighting relevant verified accomplishments</div>
+                    </div>
+                    <span class="pill pill-green">Prepared</span>
                   </div>
-                  <div class="kpi-value">13</div>
-                </div>
-                <div class="kpi-card">
-                  <div class="kpi-top">
-                    <div class="kpi-label">Outreach<br />Sent</div>
-                    <div class="arrow-circle">&#8599;</div>
+                  <div class="status-row">
+                    <div>
+                      <div class="status-row-label">Candidate fact verification</div>
+                      <div class="status-row-note">Every claim checked against candidate-provided experience (no fabrication)</div>
+                    </div>
+                    <span class="pill pill-blue">Reviewed</span>
                   </div>
-                  <div class="kpi-value">24</div>
                 </div>
-                <div class="kpi-card highlight">
-                  <div class="kpi-top">
-                    <div class="kpi-label">Leverage Score</div>
-                    <div class="arrow-circle">&#8599;</div>
-                  </div>
-                  <div class="kpi-value">94</div>
-                </div>
+                <p class="demo-footnote">Note: Sample workflow shown for demonstration purposes; materials are human-reviewed before delivery.</p>
               </div>
 
-              <!-- Middle Bento Row — Candidate Centerpiece ("Driver's License" Card) -->
-              <div class="bento-mid">
-                <div class="portrait-card">
-                  <img src="assets/candidate-portrait.jpg" alt="Candidate Centerpiece" class="portrait-img" />
-                  <div class="portrait-scrim"></div>
-                  <div class="portrait-top">
-                    <span class="id-tag">ID &middot; VERIFIED</span>
-                    <span>Day 4 / 15</span>
+              <div class="demo-panel" role="tabpanel" id="panel-03" aria-labelledby="tab-03">
+                <div class="panel-header">
+                  <div>
+                    <div class="panel-kicker">03 / SUBMISSION CONTROL &middot; ILLUSTRATIVE</div>
+                    <div class="panel-title">Candidate Review &amp; Authorization</div>
+                    <div class="panel-sub">Example readiness gate &middot; Demonstration data only</div>
                   </div>
-                  <div class="portrait-bottom">
-                    <div class="portrait-meta">
-                      <strong>You, Centered</strong>
-                      <span style="color:var(--gold-bright);">Autopilot Active</span>
+                  <span class="pill pill-gold">Awaiting your approval</span>
+                </div>
+                <div class="status-rows">
+                  <div class="status-row">
+                    <div>
+                      <div class="status-row-label">Application field mapping</div>
+                      <div class="status-row-note">Structured answers prepared for standard ATS fields and screening prompts</div>
                     </div>
-                    <div class="portrait-actions">
-                      <span class="dots-pill">&bull;&bull;&bull;</span>
-                      <span class="glass-pill">Running While Away</span>
+                    <span class="pill pill-green">Ready</span>
+                  </div>
+                  <div class="status-row">
+                    <div>
+                      <div class="status-row-label">Final authorization gate</div>
+                      <div class="status-row-note">Nothing is submitted without the candidate's authorization.</div>
                     </div>
+                    <span class="pill pill-gold">Awaiting your approval</span>
                   </div>
                 </div>
-
-                <div class="bento-card">
-                  <div class="demo-panel active" id="tab-overview">
-                    <div class="bento-title"><span>Live Pipeline &amp; Responses</span></div>
-                    <table class="data-table">
-                      <thead>
-                        <tr>
-                          <th>Company</th>
-                          <th>Role</th>
-                          <th>Status</th>
-                          <th>Updated</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td>Anduril</td>
-                          <td>Automation Eng</td>
-                          <td class="pill-ok">Interview Invite</td>
-                          <td>Today</td>
-                        </tr>
-                        <tr>
-                          <td>Databricks</td>
-                          <td>AI Platform Eng</td>
-                          <td class="pill-ok">Auto-Reply Sent</td>
-                          <td>Today</td>
-                        </tr>
-                        <tr>
-                          <td>Figure AI</td>
-                          <td>Robotics Bridge</td>
-                          <td class="pill-review">Touch 1 Scheduled</td>
-                          <td>2d ago</td>
-                        </tr>
-                        <tr>
-                          <td>SpaceX</td>
-                          <td>Controls Systems</td>
-                          <td class="pill-ok">Tailored &amp; Applied</td>
-                          <td>3d ago</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div class="demo-panel" id="tab-analysis">
-                    <div class="bento-title"><span>24/7 Email Monitoring &amp; Auto-Response</span></div>
-                    <table class="data-table">
-                      <thead>
-                        <tr>
-                          <th>Inbound Signal</th>
-                          <th>Classification</th>
-                          <th>Action Taken</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td>Recruiter Interview Request</td>
-                          <td class="pill-ok">Human Reply</td>
-                          <td>Flagged + Outreach Paused</td>
-                        </tr>
-                        <tr>
-                          <td>Workday Portal Verification</td>
-                          <td class="pill-ok">OTP / Confirm</td>
-                          <td>Resolved Automatically</td>
-                        </tr>
-                        <tr>
-                          <td>ATS Auto-Acknowledgement</td>
-                          <td class="pill-review">RFC 3834 Auto</td>
-                          <td>Logged; Follow-Up Kept</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div class="demo-panel" id="tab-tailoring">
-                    <div class="bento-title"><span>Résumé &amp; Cover Letter Refinement</span></div>
-                    <table class="data-table">
-                      <thead>
-                        <tr>
-                          <th>Artifact</th>
-                          <th>Standard</th>
-                          <th>Quality Gate</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td>Tailored Résumé</td>
-                          <td>Single-Column Tagged PDF</td>
-                          <td class="pill-ok">ATS Parse Cleared</td>
-                        </tr>
-                        <tr>
-                          <td>Cover Letter</td>
-                          <td>Role-Matched Proof Bullets</td>
-                          <td class="pill-ok">Auto-Generated</td>
-                        </tr>
-                        <tr>
-                          <td>Fact Integrity</td>
-                          <td>100% Candidate-Sourced</td>
-                          <td class="pill-ok">Zero Fabrication</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div class="demo-panel" id="tab-mapping">
-                    <div class="bento-title"><span>Automated Outreach Cadence</span></div>
-                    <table class="data-table">
-                      <thead>
-                        <tr>
-                          <th>Touch</th>
-                          <th>Timing Window</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td>Touch 1</td>
-                          <td>BD 4&ndash;5 &middot; Tue&ndash;Thu AM</td>
-                          <td class="pill-ok">Dispatched</td>
-                        </tr>
-                        <tr>
-                          <td>Touch 2</td>
-                          <td>+7 Business Days</td>
-                          <td class="pill-review">Armed (Auto-Cancels on Reply)</td>
-                        </tr>
-                        <tr>
-                          <td>Safety Guard</td>
-                          <td>Bounce / Social Denylist</td>
-                          <td class="pill-ok">Enforced</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <div class="bento-card">
-                  <div class="bento-title">
-                    <span style="font-size:0.85rem;">15-Day Access</span>
-                    <span style="font-size:0.75rem; color:var(--text-dim);">Dec 2026</span>
-                  </div>
-                  <div class="cal-grid">
-                    <div class="cal-head">M</div><div class="cal-head">T</div><div class="cal-head">W</div><div class="cal-head">T</div><div class="cal-head">F</div><div class="cal-head">S</div><div class="cal-head">S</div>
-                    <div class="cal-day dim">30</div><div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div><div class="cal-day active">5</div><div class="cal-day">6</div>
-                    <div class="cal-day">7</div><div class="cal-day">8</div><div class="cal-day">9</div><div class="cal-day">10</div><div class="cal-day">11</div><div class="cal-day">12</div><div class="cal-day">13</div>
-                    <div class="cal-day">14</div><div class="cal-day">15</div><div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day">19</div><div class="cal-day active">20</div>
-                    <div class="cal-day">21</div><div class="cal-day">22</div><div class="cal-day">23</div><div class="cal-day">24</div><div class="cal-day">25</div><div class="cal-day">26</div><div class="cal-day">27</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Bottom Bento Row -->
-              <div class="bento-bot">
-                <div class="bento-card">
-                  <div class="bento-title">
-                    <span>Responses &amp; Outreach Velocity</span>
-                    <div class="chart-pills">
-                      <span class="chart-pill">1D</span>
-                      <span class="chart-pill active">15D</span>
-                      <span class="chart-pill">ALL</span>
-                    </div>
-                  </div>
-                  <div class="chart-wrap">
-                    <div class="chart-tooltip">88 &middot; Active</div>
-                    <svg viewBox="0 0 540 120" width="100%" height="115" preserveAspectRatio="none" aria-hidden="true">
-                      <defs>
-                        <linearGradient id="fpGoldArea" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stop-color="#d4af37" stop-opacity="0.42" />
-                          <stop offset="100%" stop-color="#d4af37" stop-opacity="0.02" />
-                        </linearGradient>
-                      </defs>
-                      <path d="M0,96 C45,86 70,62 115,66 C160,70 190,42 238,44 C285,46 315,72 365,58 C415,44 455,22 540,34 L540,120 L0,120 Z" fill="url(#fpGoldArea)" />
-                      <path d="M0,96 C45,86 70,62 115,66 C160,70 190,42 238,44 C285,46 315,72 365,58 C415,44 455,22 540,34" fill="none" stroke="#f0cf7b" stroke-width="2.4" />
-                      <line x1="238" y1="44" x2="238" y2="118" stroke="rgba(226,230,238,0.65)" stroke-width="1.2" />
-                      <circle cx="238" cy="44" r="4.5" fill="#f0cf7b" />
-                    </svg>
-                  </div>
-                </div>
-
-                <div class="bento-card">
-                  <div class="bento-title"><span>Autonomous Leverage</span></div>
-                  <div class="tip-stack">
-                    <div class="tip-box">
-                      Applications, follow-up outreach, and email triage keep moving while you're away from your desk.
-                    </div>
-                    <div class="tip-box">
-                      Zero fabrication: every résumé, cover letter, and reply traces strictly to your verified profile.
-                    </div>
-                  </div>
-                </div>
+                <p class="demo-footnote">You retain full control over every document and answer before submitting to an employer.</p>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="product" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for Precision and Candidate Control</h2>
+          <p>Focused capabilities that turn messy job postings and repetitive forms into a clean, verified package.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-kicker">01 &middot; Intelligence</div>
+            <h3>Opportunity Intelligence</h3>
+            <ul class="feature-list">
+              <li>Job posting analysis</li>
+              <li>Role requirements extraction</li>
+              <li>Experience matching</li>
+              <li>Candidate-specific opportunity assessment</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-kicker">02 &middot; Engineering</div>
+            <h3>Application Engineering</h3>
+            <ul class="feature-list">
+              <li>R&eacute;sum&eacute; tailoring</li>
+              <li>Cover letter preparation</li>
+              <li>ATS field recognition</li>
+              <li>Structured application data</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-kicker">03 &middot; Control</div>
+            <h3>Candidate Control</h3>
+            <ul class="feature-list">
+              <li>Fact validation</li>
+              <li>Application review</li>
+              <li>Human authorization</li>
+              <li>Application readiness tracking</li>
+            </ul>
           </div>
         </div>
       </div>
@@ -361,24 +254,34 @@
     <section id="how-it-works" class="section">
       <div class="container">
         <div class="section-head">
-          <h2>The Full Stack, Working For You</h2>
-          <p>Not a single-PDF template—15 days of end-to-end career automation built around your profile.</p>
+          <h2>How It Works</h2>
+          <p>Five clear steps from target posting to a human-reviewed application package for $5.</p>
         </div>
-        <div class="grid-3">
+        <div class="grid-5">
           <div class="card">
             <div class="step-num">1</div>
-            <h3>Full Application Automation</h3>
-            <p>Target-role matching, ATS form recognition, field mapping, and tailored résumé &amp; cover letter refinement per posting.</p>
+            <h3>Choose an opportunity</h3>
+            <p>Select the specific job posting you want to target.</p>
           </div>
           <div class="card">
             <div class="step-num">2</div>
-            <h3>24/7 Email Radar &amp; Auto-Response</h3>
-            <p>Continuous inbox monitoring filters auto-acknowledgements, surfaces real recruiter replies, and handles routine responses.</p>
+            <h3>Provide your r&eacute;sum&eacute;</h3>
+            <p>Share your existing r&eacute;sum&eacute; and background details via intake.</p>
           </div>
           <div class="card">
             <div class="step-num">3</div>
-            <h3>Automated Follow-Up Outreach</h3>
-            <p>Calibrated multi-touch outreach runs on schedule while you're off your machine—and stops the instant a human replies.</p>
+            <h3>FLASHPOINT analyzes</h3>
+            <p>We extract requirements, match experience, and map ATS fields.</p>
+          </div>
+          <div class="card">
+            <div class="step-num">4</div>
+            <h3>Review materials</h3>
+            <p>Every tailored claim is checked against your real experience.</p>
+          </div>
+          <div class="card">
+            <div class="step-num">5</div>
+            <h3>Receive package</h3>
+            <p>Get your tailored r&eacute;sum&eacute;, cover letter, field map, and readiness review.</p>
           </div>
         </div>
       </div>
@@ -387,38 +290,69 @@
     <section id="pricing" class="section">
       <div class="container">
         <div class="section-head">
-          <h2>Founder's Introductory Pass</h2>
-          <p>Experience the entire FLASHPOINT stack for 15 days for less than a cup of coffee.</p>
+          <h2>Founder's Introductory Offer</h2>
+          <p>One complete, human-reviewed application package. No recurring subscription.</p>
         </div>
 
         <div class="pricing-wrap">
           <div class="pricing-card">
-            <div class="edition-pill" style="display:inline-block;">15-DAY FULL-STACK PASS</div>
+            <div class="edition-pill" style="display:inline-block;">FLASHPOINT FOUNDER'S EDITION</div>
             <div class="price-row">
               <span class="price-amount">$5</span>
-              <span class="price-unit">for 15 days &middot; full stack</span>
+              <span class="price-unit">per application package</span>
             </div>
             <ul class="check-list">
-              <li><span class="check-icon">&#10003;</span> Full application automation &amp; ATS field mapping</li>
-              <li><span class="check-icon">&#10003;</span> 24/7 email monitoring &amp; hiring signal radar</li>
-              <li><span class="check-icon">&#10003;</span> Automated response &amp; reply triage</li>
-              <li><span class="check-icon">&#10003;</span> Résumé &amp; cover letter refinement (zero fabrication)</li>
-              <li><span class="check-icon">&#10003;</span> Automated follow-up outreach while you're away</li>
-              <li><span class="check-icon">&#10003;</span> Everything included for 15 days &mdash; no auto-renewal trap</li>
+              <li><span class="check-icon">&#10003;</span> Job posting analysis</li>
+              <li><span class="check-icon">&#10003;</span> Tailored r&eacute;sum&eacute;</li>
+              <li><span class="check-icon">&#10003;</span> Customized cover letter</li>
+              <li><span class="check-icon">&#10003;</span> Application field mapping</li>
+              <li><span class="check-icon">&#10003;</span> Application readiness review</li>
             </ul>
-            <button id="checkout-btn" class="btn btn-primary" style="width: 100%;">
-              Unlock 15-Day Full Access — $5
+            <button id="checkout-btn" type="button" class="btn btn-primary" style="width: 100%;">
+              Prepare My Application &mdash; $5
             </button>
-            <div id="config-notice" class="config-notice">
-              Stripe Payment Link is not configured yet. Set <code>stripePaymentLink</code> in
-              <code>storefront/config.js</code> before publishing, or <a href="intake.html" style="text-decoration:underline;">preview the onboarding form</a>.
+            <div id="checkout-status" class="notice-box warn" style="display:none;" role="status">
+              Checkout is not yet live: configure a valid HTTPS <code>stripePaymentLink</code> in <code>storefront/config.js</code>.
+              You can still <a href="intake.html" style="text-decoration:underline;">inspect the intake page</a>.
             </div>
-            <div class="disclaimer-box">
-              Early-access 15-day pass. No promise of employment or guaranteed interview outcomes.
-              By purchasing, you agree to our <a href="terms.html" style="text-decoration:underline;">Terms of Service</a> and
-              <a href="privacy.html" style="text-decoration:underline;">Privacy Policy</a>.
+            <div class="notice-box">
+              <strong>Human-reviewed early-access service.</strong> One-time $5 payment; no recurring billing.
+              Does not include unlimited usage, automated inbox monitoring, or autonomous submission without your approval.
+              Full refund available if we cannot process your target posting or deliver your package.
+              See <a href="terms.html" style="text-decoration:underline;">Terms of Service</a> and <a href="privacy.html" style="text-decoration:underline;">Privacy Policy</a>.
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Frequently Asked Questions</h2>
+          <p>Straight answers about what is included, how your data is handled, and what to expect.</p>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>What exactly do I receive for $5?</summary>
+            <p>You receive one complete, human-reviewed application package for a single job posting: job posting analysis, a tailored résumé, a customized cover letter, application field mapping, and an application readiness review.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does FLASHPOINT submit applications automatically without me?</summary>
+            <p>No. Nothing is submitted to an employer without your explicit review and authorization. You stay in control of the final submission.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does FLASHPOINT invent skills or experience?</summary>
+            <p>No. Materials are tailored strictly from the résumé and background facts you provide, with fact validation to prevent fabricated claims.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Is there a recurring subscription?</summary>
+            <p>No. Founder's Edition is a one-time $5 purchase per application package with no recurring billing.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What is the refund policy?</summary>
+            <p>If we are unable to process your target job posting or deliver your application package, you are eligible for a full $5 refund upon request.</p>
+          </details>
         </div>
       </div>
     </section>
@@ -428,7 +362,7 @@
     <div class="container footer-inner">
       <div>&copy; <span id="year"></span> FLASHPOINT &middot; Founder's Edition</div>
       <div class="footer-links">
-        <a href="intake.html">Onboarding</a>
+        <a href="intake.html">Intake</a>
         <a href="privacy.html">Privacy Policy</a>
         <a href="terms.html">Terms of Service</a>
       </div>
@@ -439,26 +373,47 @@
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
 
+    // Mobile drawer menu
+    const menuToggle = document.getElementById("menu-toggle");
+    const mobileDrawer = document.getElementById("mobile-drawer");
+    menuToggle.addEventListener("click", () => {
+      const isOpen = mobileDrawer.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+    mobileDrawer.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        mobileDrawer.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    // Accessible dashboard demo tabs
     const tabs = document.querySelectorAll(".demo-tab");
     const panels = document.querySelectorAll(".demo-panel");
     tabs.forEach((tab) => {
       tab.addEventListener("click", () => {
-        tabs.forEach((t) => t.classList.remove("active"));
+        tabs.forEach((t) => t.setAttribute("aria-selected", "false"));
         panels.forEach((p) => p.classList.remove("active"));
-        tab.classList.add("active");
-        const target = document.getElementById("tab-" + tab.dataset.tab);
+        tab.setAttribute("aria-selected", "true");
+        const target = document.getElementById(tab.dataset.panel);
         if (target) target.classList.add("active");
       });
     });
 
-    document.getElementById("checkout-btn").addEventListener("click", () => {
-      const link = (window.FLASHPOINT_CONFIG && window.FLASHPOINT_CONFIG.stripePaymentLink || "").trim();
-      if (link) {
-        window.location.href = link;
-      } else {
-        document.getElementById("config-notice").style.display = "block";
-      }
-    });
+    // Checkout button guard: disabled until a valid HTTPS Stripe Payment Link is configured
+    const checkoutBtn = document.getElementById("checkout-btn");
+    const checkoutStatus = document.getElementById("checkout-status");
+    const stripeLink = window.FLASHPOINT_CONFIG && window.FLASHPOINT_CONFIG.stripePaymentLink;
+
+    if (!stripeLink) {
+      checkoutBtn.disabled = true;
+      checkoutBtn.textContent = "Checkout Pending Configuration";
+      checkoutStatus.style.display = "block";
+    } else {
+      checkoutBtn.addEventListener("click", () => {
+        window.location.href = stripeLink;
+      });
+    }
   </script>
 </body>
 </html>
