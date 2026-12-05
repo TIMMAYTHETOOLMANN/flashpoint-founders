@@ -18,7 +18,7 @@ compatibility_date = "2026-12-01"
 [[env.preview.d1_databases]]
 binding = "DB"
 database_name = "flashpoint-orders-staging"
-database_id = "REPLACE_WITH_STAGING_D1_DATABASE_ID"
+database_id = "8a5d1d52-d3aa-462e-8639-430a0e84ec76"
 migrations_dir = "migrations"
 
 [[env.preview.r2_buckets]]
