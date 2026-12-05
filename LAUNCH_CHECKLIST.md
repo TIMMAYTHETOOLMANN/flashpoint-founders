@@ -9,12 +9,12 @@ Before publishing as a live purchasable service, set:
 - `supportEmail`: A real, monitored support email address.
 
 ## 2. Intake Payload & Destination (`functions/api/intake.js`)
-`POST /api/intake` validates fields, consent, honeypot, and résumé file (`<= 5 MB`, `.pdf/.doc/.docx/.txt`), then forwards `multipart/form-data` to `INTAKE_WEBHOOK_URL` with:
+`POST /api/intake` validates fields, exact `consentVersion` (`"2026-12-05-v1"`), honeypot, per-isolate rate limit, and résumé file (`<= 5 MB`, `.pdf/.doc/.docx/.txt` + magic-byte signature), then forwards `multipart/form-data` over **HTTPS only** (`redirect: "manual"`) to `INTAKE_WEBHOOK_URL` with:
 - `fullName`, `email`, `paymentRef`, `jobUrl`, `notes`
 - `processingConsent` (`"accepted"`), `policyConsent` (`"accepted"`), `consentVersion`, `submittedAt` (server UTC ISO timestamp)
 - `resumeFile` (original filename and binary contents)
 
-**Security rule:** Verify access controls, retention, and deletion on your chosen `INTAKE_WEBHOOK_URL` destination before enabling live intake. Never log résumé contents or expose `INTAKE_WEBHOOK_URL` in frontend JS.
+**Security rule:** Verify access controls, 30-day retention, and deletion on your chosen `INTAKE_WEBHOOK_URL` destination before enabling live intake. Also configure a Cloudflare WAF Rate Limiting rule on `/api/intake` for edge-wide spam protection. Never log résumé contents or expose `INTAKE_WEBHOOK_URL` in frontend JS.
 
 ## 3. Manual Payment Verification Procedure (Initial Launch)
 1. Customer completes the **$5** Stripe Payment Link and submits `/intake.html`.

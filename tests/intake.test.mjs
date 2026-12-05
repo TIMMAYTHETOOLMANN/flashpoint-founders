@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import http from "node:http";
 import { onRequestPost } from "../functions/api/intake.js";
 
 function buildValidFormData(overrides = {}) {
@@ -23,7 +22,7 @@ function buildValidFormData(overrides = {}) {
   }
 
   if (!("resumeFile" in overrides)) {
-    const file = new File(["Sample resume content"], "resume.pdf", { type: "application/pdf" });
+    const file = new File(["%PDF-1.4\nSample resume content"], "resume.pdf", { type: "application/pdf" });
     fd.set("resumeFile", file);
   } else if (overrides.resumeFile) {
     fd.set("resumeFile", overrides.resumeFile);
@@ -31,110 +30,125 @@ function buildValidFormData(overrides = {}) {
   return fd;
 }
 
-async function callHandler(formData, env = {}) {
+async function callHandler(formData, env = {}, headers = {}) {
   const request = new Request("https://example.pages.dev/api/intake", {
     method: "POST",
+    headers,
     body: formData
   });
   return onRequestPost({ request, env });
 }
 
-test("intake.js: valid submission succeeds and forwards consent, timestamp, and intact file", async () => {
-  let receivedBodyText = "";
-  const server = http.createServer(async (req, res) => {
-    const chunks = [];
-    for await (const chunk of req) chunks.push(chunk);
-    receivedBodyText = Buffer.concat(chunks).toString("utf8");
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ received: true }));
-  });
+test("intake.js: valid HTTPS forwarding succeeds with redirect:manual and intact PDF bytes", async () => {
+  const originalFetch = globalThis.fetch;
+  let capturedUrl = "";
+  let capturedRedirect = "";
+  let capturedFormData = null;
 
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address();
+  globalThis.fetch = async (url, init) => {
+    capturedUrl = String(url);
+    capturedRedirect = init.redirect;
+    capturedFormData = init.body;
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  };
 
   try {
     const res = await callHandler(buildValidFormData(), {
-      INTAKE_WEBHOOK_URL: `http://127.0.0.1:${port}/hook`
+      INTAKE_WEBHOOK_URL: "https://hooks.example.org/intake"
     });
     assert.equal(res.status, 200);
     const json = await res.json();
     assert.equal(json.ok, true);
     assert.ok(json.submittedAt);
-    assert.match(receivedBodyText, /name="processingConsent"\r\n\r\naccepted/);
-    assert.match(receivedBodyText, /name="policyConsent"\r\n\r\naccepted/);
-    assert.match(receivedBodyText, /name="consentVersion"\r\n\r\n2026-12-05-v1/);
-    assert.match(receivedBodyText, /Sample resume content/);
+    assert.equal(capturedUrl, "https://hooks.example.org/intake");
+    assert.equal(capturedRedirect, "manual");
+    assert.equal(capturedFormData.get("processingConsent"), "accepted");
+    assert.equal(capturedFormData.get("policyConsent"), "accepted");
+    assert.equal(capturedFormData.get("consentVersion"), "2026-12-05-v1");
+    const forwardedFile = capturedFormData.get("resumeFile");
+    assert.equal(await forwardedFile.text(), "%PDF-1.4\nSample resume content");
   } finally {
-    server.close();
+    globalThis.fetch = originalFetch;
   }
 });
 
-test("intake.js: rejects missing or false consent", async () => {
-  const res1 = await callHandler(buildValidFormData({ processingConsent: "" }), {
-    INTAKE_WEBHOOK_URL: "http://127.0.0.1:1/unused"
-  });
-  assert.equal(res1.status, 400);
-
-  const res2 = await callHandler(buildValidFormData({ policyConsent: "false" }), {
-    INTAKE_WEBHOOK_URL: "http://127.0.0.1:1/unused"
-  });
-  assert.equal(res2.status, 400);
+test("intake.js: rejects missing/false consent and missing/mismatched consentVersion", async () => {
+  const env = { INTAKE_WEBHOOK_URL: "https://hooks.example.org/intake" };
+  assert.equal((await callHandler(buildValidFormData({ processingConsent: "" }), env)).status, 400);
+  assert.equal((await callHandler(buildValidFormData({ policyConsent: "false" }), env)).status, 400);
+  assert.equal((await callHandler(buildValidFormData({ consentVersion: "" }), env)).status, 400);
+  assert.equal((await callHandler(buildValidFormData({ consentVersion: "1999-01-01" }), env)).status, 400);
 });
 
 test("intake.js: rejects honeypot spam, missing fields, invalid email, and http jobUrl", async () => {
-  const spam = await callHandler(buildValidFormData({ website: "http://spam.biz" }));
-  assert.equal(spam.status, 400);
-
-  const missing = await callHandler(buildValidFormData({ fullName: "" }));
-  assert.equal(missing.status, 400);
-
-  const badEmail = await callHandler(buildValidFormData({ email: "not-an-email" }));
-  assert.equal(badEmail.status, 400);
-
-  const httpUrl = await callHandler(buildValidFormData({ jobUrl: "http://example.com/job" }));
-  assert.equal(httpUrl.status, 400);
+  assert.equal((await callHandler(buildValidFormData({ website: "http://spam.biz" }))).status, 400);
+  assert.equal((await callHandler(buildValidFormData({ fullName: "" }))).status, 400);
+  assert.equal((await callHandler(buildValidFormData({ email: "not-an-email" }))).status, 400);
+  assert.equal((await callHandler(buildValidFormData({ jobUrl: "http://example.com/job" }))).status, 400);
 });
 
-test("intake.js: rejects empty, oversized, unsupported extension, and mismatched MIME files", async () => {
+test("intake.js: rejects empty, oversized, unsupported extension, mismatched MIME, and spoofed signatures", async () => {
   const emptyFile = new File([], "resume.pdf", { type: "application/pdf" });
   assert.equal((await callHandler(buildValidFormData({ resumeFile: emptyFile }))).status, 400);
 
   const bigBuf = new Uint8Array(5 * 1024 * 1024 + 1);
+  bigBuf.set([0x25, 0x50, 0x44, 0x46, 0x2d]);
   const bigFile = new File([bigBuf], "resume.pdf", { type: "application/pdf" });
   assert.equal((await callHandler(buildValidFormData({ resumeFile: bigFile }))).status, 400);
 
   const exeFile = new File(["MZ"], "malware.exe", { type: "application/octet-stream" });
   assert.equal((await callHandler(buildValidFormData({ resumeFile: exeFile }))).status, 400);
 
-  const htmlMime = new File(["<script>"], "resume.txt", { type: "text/html" });
+  const htmlMime = new File(["plain text"], "resume.txt", { type: "text/html" });
   assert.equal((await callHandler(buildValidFormData({ resumeFile: htmlMime }))).status, 400);
+
+  const spoofedPdf = new File(["Not actually a PDF"], "resume.pdf", { type: "application/pdf" });
+  assert.equal((await callHandler(buildValidFormData({ resumeFile: spoofedPdf }))).status, 400);
+
+  const validDocx = new File([new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14])], "resume.docx", {
+    type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  });
+  const missingWebhook = await callHandler(buildValidFormData({ resumeFile: validDocx }), {});
+  assert.equal(missingWebhook.status, 503);
 });
 
-test("intake.js: missing webhook returns 503 and failed/unreachable webhook returns 502 without leaking URL", async () => {
-  const noConfig = await callHandler(buildValidFormData(), {});
-  assert.equal(noConfig.status, 503);
-
-  const server = http.createServer((_req, res) => {
-    res.writeHead(500);
-    res.end("Internal secret stack");
+test("intake.js: rejects non-HTTPS webhook (503), upstream redirects/500s (502), and network errors (502) without leaking URL", async () => {
+  const httpWebhook = await callHandler(buildValidFormData(), {
+    INTAKE_WEBHOOK_URL: "http://insecure.example.org/hook"
   });
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address();
-  const secretUrl = `http://127.0.0.1:${port}/secret-hook`;
+  assert.equal(httpWebhook.status, 503);
+
+  const originalFetch = globalThis.fetch;
+  const secretUrl = "https://hooks.example.org/secret-token-123";
 
   try {
-    const failedUpstream = await callHandler(buildValidFormData(), { INTAKE_WEBHOOK_URL: secretUrl });
-    assert.equal(failedUpstream.status, 502);
-    const bodyText = await failedUpstream.text();
-    assert.ok(!bodyText.includes(secretUrl));
-  } finally {
-    server.close();
-  }
+    globalThis.fetch = async () => new Response("", { status: 302, headers: { Location: "https://evil.example" } });
+    const redirectRes = await callHandler(buildValidFormData(), { INTAKE_WEBHOOK_URL: secretUrl });
+    assert.equal(redirectRes.status, 502);
+    assert.ok(!(await redirectRes.text()).includes(secretUrl));
 
-  const unreachable = await callHandler(buildValidFormData(), {
-    INTAKE_WEBHOOK_URL: "http://127.0.0.1:1/unreachable"
-  });
-  assert.equal(unreachable.status, 502);
-  const unreachText = await unreachable.text();
-  assert.ok(!unreachText.includes("127.0.0.1:1"));
+    globalThis.fetch = async () => new Response("Internal stack", { status: 500 });
+    const failRes = await callHandler(buildValidFormData(), { INTAKE_WEBHOOK_URL: secretUrl });
+    assert.equal(failRes.status, 502);
+    assert.ok(!(await failRes.text()).includes(secretUrl));
+
+    globalThis.fetch = async () => {
+      throw new Error("ECONNREFUSED " + secretUrl);
+    };
+    const netRes = await callHandler(buildValidFormData(), { INTAKE_WEBHOOK_URL: secretUrl });
+    assert.equal(netRes.status, 502);
+    assert.ok(!(await netRes.text()).includes(secretUrl));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("intake.js: enforces per-IP rate limit (429 after 5 requests)", async () => {
+  const headers = { "CF-Connecting-IP": "203.0.113.77" };
+  for (let i = 0; i < 5; i++) {
+    const res = await callHandler(buildValidFormData(), {}, headers);
+    assert.equal(res.status, 503);
+  }
+  const limited = await callHandler(buildValidFormData(), {}, headers);
+  assert.equal(limited.status, 429);
 });
