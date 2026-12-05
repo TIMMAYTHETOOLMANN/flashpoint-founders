@@ -24,34 +24,36 @@
     <p>Effective Date: December 5, 2026</p>
 
     <h2>1. Information Collected</h2>
-    <p>When you submit the intake form for FLASHPOINT Founder's Edition, we collect only the information you enter, along with operational request metadata:</p>
+    <p>When you submit the intake form for FLASHPOINT Founder's Edition, we collect only the information you provide plus operational request metadata:</p>
     <ul>
       <li>Full name, delivery email address, and optional customer-provided payment reference note.</li>
-      <li>Target job posting URL, uploaded r&eacute;sum&eacute; file, optional context notes, and affirmative consent records (`processingConsent`, `policyConsent`, `consentVersion`, and submission timestamp).</li>
-      <li>Operational request metadata processed by Cloudflare Pages and the configured intake destination (such as client IP address, request timestamps, and standard HTTP headers).</li>
+      <li>Target job posting URL, uploaded r&eacute;sum&eacute; file, optional context notes, and affirmative consent records (<code>processingConsent</code>, <code>policyConsent</code>, <code>consentVersion</code>, and submission timestamp).</li>
+      <li>Operational request metadata processed by Cloudflare Pages and Cloudflare Turnstile (such as client IP address, challenge verification status, timestamps, and standard HTTP headers).</li>
     </ul>
     <p>Payment card details are collected and processed directly by Stripe on Stripe's checkout page; this storefront does not collect or store card numbers or run an automated Stripe webhook.</p>
 
-    <h2>2. Purpose of Processing</h2>
+    <h2>2. Purpose of Processing &amp; File Storage</h2>
     <p>
-      Submitted materials are used solely to verify your payment manually, analyze the target job posting,
-      tailor your r&eacute;sum&eacute; and cover letter from facts you provide, map application fields, and deliver your package.
+      Uploaded r&eacute;sum&eacute;s are stored privately in Cloudflare R2 under random object keys (never using your name, email, or filename as a path, and never exposed via public bucket URLs).
+      Order metadata is stored in Cloudflare D1 with initial status <code>payment_pending</code>.
+      Materials are used solely to verify your $5 payment manually, analyze the target job posting, tailor your r&eacute;sum&eacute; and cover letter from facts you provide, map application fields, and deliver your package.
     </p>
 
     <h2>3. Data Recipients &amp; Third-Party Processors</h2>
     <ul>
       <li><strong>Stripe:</strong> Independently processes your $5 payment under Stripe's privacy and PCI-DSS controls.</li>
-      <li><strong>Cloudflare Pages:</strong> Serves static storefront files and runs the `/api/intake` function that forwards your intake payload over HTTPS to the operator's configured intake destination (`INTAKE_WEBHOOK_URL`).</li>
-      <li><strong>Operator Fulfillment &amp; AI Tooling:</strong> The operator retrieves your intake from the configured intake destination and may pass job-posting and r&eacute;sum&eacute; text to AI model providers or local document-generation tools strictly to prepare your application materials. We do not sell your personal data.</li>
+      <li><strong>Cloudflare (Pages, Functions, Turnstile, D1, R2):</strong> Hosts the storefront, verifies anti-bot challenges, stores private uploaded files in R2, and stores order records in D1.</li>
+      <li><strong>Operator Fulfillment &amp; AI Tooling:</strong> Uploaded files are not automatically sent to external AI providers upon upload. After manual payment verification and operator review, the operator may use AI model providers or local document-generation tools strictly to prepare your application materials. We do not sell your personal data.</li>
     </ul>
 
     <h2>4. Data Retention &amp; Deletion Procedure</h2>
     <p>
       Retention and deletion are handled manually by the operator on a defined <strong>30-day retention schedule</strong> from order delivery
-      (rather than through an automated deletion job). Submitted intake files and generated deliverables are retained for up to 30 days
-      after delivery to support follow-up questions or revisions, and are then manually deleted from both the intake destination and the
-      operator's local fulfillment workspace. To request earlier deletion, email our published support contact from the delivery email
-      used on your order and the operator will remove your order folder and reply to confirm.
+      (rather than through an automated deletion job). Up to 30 days after delivery (or earlier upon request), the operator manually deletes
+      your R2 uploaded file and deliverable objects and scrubs personal identifying fields (name, email, job URL, notes, payment reference,
+      original filename, and R2 object key) from the D1 order row, leaving only a non-identifying status record (<code>order_id</code>,
+      <code>fulfillment_status = 'deleted'</code>, and lifecycle timestamps). To request earlier deletion, email our published support contact
+      from the delivery email used on your order.
     </p>
   </main>
 

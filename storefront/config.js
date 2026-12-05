@@ -26,13 +26,13 @@
     edition: "Founder's Edition",
     priceDisplay: "$5",
     priceUnit: "per application package",
-    // Set to your live Stripe Payment Link (https://buy.stripe.com/...) before launch
+    // Set to your live Stripe Payment Link (https://buy.stripe.com/...) only when ready for live launch
     stripePaymentLink: "",
-    // Set to your Cloudflare Pages Function (e.g. "/api/intake") or HTTPS intake endpoint
-    intakeEndpoint: "",
-    // Optional: vetted HTTPS external form URL (e.g. Google Form)
-    externalIntakeUrl: "",
-    // Set to your real support email address before launch
+    // Native Cloudflare Pages Function endpoint
+    intakeEndpoint: "/api/intake",
+    // Public Cloudflare Turnstile Site Key (never put TURNSTILE_SECRET_KEY here)
+    turnstileSiteKey: "",
+    // Set to your real monitored support email address before launch
     supportEmail: ""
   };
 
@@ -43,7 +43,7 @@
     priceUnit: rawConfig.priceUnit,
     stripePaymentLink: safeHttpsUrl(rawConfig.stripePaymentLink),
     intakeEndpoint: safeRelativeOrHttps(rawConfig.intakeEndpoint),
-    externalIntakeUrl: safeHttpsUrl(rawConfig.externalIntakeUrl),
+    turnstileSiteKey: rawConfig.turnstileSiteKey.trim(),
     supportEmail: rawConfig.supportEmail.trim()
   };
 })();

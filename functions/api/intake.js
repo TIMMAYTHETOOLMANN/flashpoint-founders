@@ -1,8 +1,9 @@
 // Cloudflare Pages Function for POST /api/intake
-// Validates multipart/form-data submissions, exact consent version, file signatures,
-// HTTPS-only webhook transport (no redirects), and basic per-isolate rate limiting.
+// Native storage: Turnstile verification -> private R2 upload -> D1 order record.
+// Note: File signature checks are format screening only, not antivirus/malware scanning.
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_REQUEST_BYTES = 6 * 1024 * 1024;
 const ALLOWED_EXT = [".pdf", ".doc", ".docx", ".txt"];
 const ALLOWED_MIME_TYPES = new Set([
   "",
@@ -14,9 +15,7 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 
 const SUPPORTED_CONSENT_VERSION = "2026-12-05-v1";
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX_REQUESTS = 5;
-const ipHits = new Map();
+const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 const MAX_LENGTHS = {
   fullName: 120,
@@ -24,7 +23,8 @@ const MAX_LENGTHS = {
   paymentRef: 120,
   jobUrl: 2048,
   notes: 2000,
-  consentVersion: 40
+  consentVersion: 40,
+  turnstileToken: 2048
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -33,52 +33,86 @@ function jsonError(message, status) {
   return Response.json({ ok: false, error: message }, { status });
 }
 
-function checkRateLimit(request) {
-  const ip =
-    request.headers.get("CF-Connecting-IP") ||
-    request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ||
-    "unknown";
-  if (ip === "unknown") return true;
-
-  const now = Date.now();
-  const recent = (ipHits.get(ip) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
-  if (recent.length >= RATE_MAX_REQUESTS) {
-    ipHits.set(ip, recent);
-    return false;
-  }
-  recent.push(now);
-  ipHits.set(ip, recent);
-  return true;
+function randomHex(byteLength) {
+  const bytes = new Uint8Array(byteLength);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function hasValidSignature(file, lowerName) {
-  const buf = new Uint8Array(await file.slice(0, 64).arrayBuffer());
-  if (buf.length === 0) return false;
+function getExtension(lowerName) {
+  for (const ext of ALLOWED_EXT) {
+    if (lowerName.endsWith(ext)) return ext;
+  }
+  return "";
+}
 
-  if (lowerName.endsWith(".pdf")) {
-    // %PDF-
-    return buf.length >= 5 && buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46 && buf[4] === 0x2d;
+async function detectSignature(file, ext) {
+  const buf = new Uint8Array(await file.slice(0, 64).arrayBuffer());
+  if (buf.length === 0) return "";
+
+  if (ext === ".pdf") {
+    const isPdf = buf.length >= 5 && buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46 && buf[4] === 0x2d;
+    return isPdf ? "pdf_header" : "";
   }
-  if (lowerName.endsWith(".docx")) {
-    // PK\x03\x04 (ZIP container)
-    return buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
+  if (ext === ".docx") {
+    const isZip = buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
+    return isZip ? "docx_zip_header" : "";
   }
-  if (lowerName.endsWith(".doc")) {
-    // OLE2 Compound Binary File
+  if (ext === ".doc") {
     const ole = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
-    return buf.length >= 8 && ole.every((b, i) => buf[i] === b);
+    const isOle = buf.length >= 8 && ole.every((b, i) => buf[i] === b);
+    return isOle ? "doc_ole2_header" : "";
   }
-  if (lowerName.endsWith(".txt")) {
-    // Reject binary NUL bytes in plain-text uploads
-    return !buf.includes(0x00);
+  if (ext === ".txt") {
+    return !buf.includes(0x00) ? "txt_no_nul" : "";
   }
-  return false;
+  return "";
+}
+
+async function verifyTurnstile(token, secretKey, remoteIp) {
+  const body = new URLSearchParams();
+  body.set("secret", secretKey);
+  body.set("response", token);
+  if (remoteIp) body.set("remoteip", remoteIp);
+
+  let res;
+  try {
+    res = await fetch(TURNSTILE_VERIFY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString()
+    });
+  } catch (_) {
+    return { ok: false, status: 502, error: "Unable to verify anti-bot challenge." };
+  }
+
+  if (!res.ok) {
+    return { ok: false, status: 502, error: "Anti-bot verification service unavailable." };
+  }
+
+  let data;
+  try {
+    data = await res.json();
+  } catch (_) {
+    return { ok: false, status: 502, error: "Invalid anti-bot verification response." };
+  }
+
+  if (!data || data.success !== true) {
+    return { ok: false, status: 403, error: "Anti-bot verification failed or expired. Please retry." };
+  }
+  return { ok: true };
 }
 
 export async function onRequestPost(context) {
   try {
-    if (!checkRateLimit(context.request)) {
-      return jsonError("Too many intake requests. Please wait before trying again.", 429);
+    const contentType = String(context.request.headers.get("Content-Type") || "").toLowerCase();
+    if (!contentType.includes("multipart/form-data")) {
+      return jsonError("Content-Type must be multipart/form-data.", 415);
+    }
+
+    const contentLengthHeader = context.request.headers.get("Content-Length");
+    if (contentLengthHeader && Number(contentLengthHeader) > MAX_REQUEST_BYTES) {
+      return jsonError("Request payload exceeds maximum allowed size.", 413);
     }
 
     const formData = await context.request.formData();
@@ -97,6 +131,9 @@ export async function onRequestPost(context) {
     const processingConsent = String(formData.get("processingConsent") || "").trim();
     const policyConsent = String(formData.get("policyConsent") || "").trim();
     const consentVersion = String(formData.get("consentVersion") || "").trim();
+    const turnstileToken = String(
+      formData.get("cf-turnstile-response") || formData.get("turnstileToken") || ""
+    ).trim();
     const resumeFile = formData.get("resumeFile");
 
     if (!fullName || !email || !jobUrl || !(resumeFile instanceof File)) {
@@ -109,7 +146,8 @@ export async function onRequestPost(context) {
       paymentRef.length > MAX_LENGTHS.paymentRef ||
       jobUrl.length > MAX_LENGTHS.jobUrl ||
       notes.length > MAX_LENGTHS.notes ||
-      consentVersion.length > MAX_LENGTHS.consentVersion
+      consentVersion.length > MAX_LENGTHS.consentVersion ||
+      turnstileToken.length > MAX_LENGTHS.turnstileToken
     ) {
       return jsonError("One or more fields exceed the maximum allowed length.", 400);
     }
@@ -126,6 +164,10 @@ export async function onRequestPost(context) {
       return jsonError("Valid processing consent, policy consent, and consent version are required.", 400);
     }
 
+    if (!turnstileToken) {
+      return jsonError("Missing Turnstile verification token.", 400);
+    }
+
     let parsedUrl;
     try {
       parsedUrl = new URL(jobUrl);
@@ -137,7 +179,8 @@ export async function onRequestPost(context) {
     }
 
     const lowerName = resumeFile.name.toLowerCase();
-    if (!ALLOWED_EXT.some((ext) => lowerName.endsWith(ext))) {
+    const fileExt = getExtension(lowerName);
+    if (!fileExt) {
       return jsonError("Unsupported résumé file type.", 400);
     }
 
@@ -154,58 +197,85 @@ export async function onRequestPost(context) {
       return jsonError("File exceeds 5 MB limit.", 400);
     }
 
-    if (!(await hasValidSignature(resumeFile, lowerName))) {
+    const signatureType = await detectSignature(resumeFile, fileExt);
+    if (!signatureType) {
       return jsonError("File content does not match its declared résumé format.", 400);
     }
 
-    const rawWebhookUrl = context.env && context.env.INTAKE_WEBHOOK_URL;
-    if (!rawWebhookUrl) {
-      return jsonError("Intake destination is not configured.", 503);
+    const env = context.env || {};
+    if (!env.TURNSTILE_SECRET_KEY || !env.DB || !env.PRIVATE_UPLOADS) {
+      return jsonError("Intake service bindings are not configured.", 503);
     }
 
-    let parsedWebhook;
+    const remoteIp = context.request.headers.get("CF-Connecting-IP") || "";
+    const turnstileCheck = await verifyTurnstile(turnstileToken, env.TURNSTILE_SECRET_KEY, remoteIp);
+    if (!turnstileCheck.ok) {
+      return jsonError(turnstileCheck.error, turnstileCheck.status);
+    }
+
+    const orderId = "fp_" + randomHex(12);
+    const r2ObjectKey = "intake/" + crypto.randomUUID() + fileExt;
+    const nowIso = new Date().toISOString();
+    const fileBytes = await resumeFile.arrayBuffer();
+
     try {
-      parsedWebhook = new URL(String(rawWebhookUrl).trim());
-    } catch (_) {
-      return jsonError("Intake destination is misconfigured.", 503);
-    }
-    if (parsedWebhook.protocol !== "https:") {
-      return jsonError("Intake destination must use HTTPS.", 503);
-    }
-
-    const submittedAt = new Date().toISOString();
-    const forwardData = new FormData();
-    forwardData.set("fullName", fullName);
-    forwardData.set("email", email);
-    forwardData.set("paymentRef", paymentRef);
-    forwardData.set("jobUrl", parsedUrl.href);
-    forwardData.set("notes", notes);
-    forwardData.set("processingConsent", processingConsent);
-    forwardData.set("policyConsent", policyConsent);
-    forwardData.set("consentVersion", consentVersion);
-    forwardData.set("submittedAt", submittedAt);
-    forwardData.set("resumeFile", resumeFile, resumeFile.name);
-
-    let upstream;
-    try {
-      upstream = await fetch(parsedWebhook.href, {
-        method: "POST",
-        body: forwardData,
-        redirect: "manual"
+      await env.PRIVATE_UPLOADS.put(r2ObjectKey, fileBytes, {
+        httpMetadata: {
+          contentType: mimeType || "application/octet-stream"
+        },
+        customMetadata: {
+          orderId,
+          scanStatus: "unverified_quarantined"
+        }
       });
     } catch (_) {
-      return jsonError("Unable to reach intake destination.", 502);
+      return jsonError("Unable to store uploaded résumé.", 502);
     }
 
-    if (upstream.status >= 300 && upstream.status < 400) {
-      return jsonError("Upstream intake redirect rejected.", 502);
+    try {
+      await env.DB.prepare(
+        `INSERT INTO orders (
+          order_id, created_at, submitted_at,
+          full_name, email, job_url, notes, customer_payment_ref,
+          payment_status, fulfillment_status,
+          processing_consent, policy_consent, consent_version,
+          original_filename, file_extension, verified_signature_type,
+          file_scan_status, r2_object_key, file_size
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'payment_pending', 'awaiting_payment', ?, ?, ?, ?, ?, ?, 'unverified_quarantined', ?, ?)`
+      )
+        .bind(
+          orderId,
+          nowIso,
+          nowIso,
+          fullName,
+          email,
+          parsedUrl.href,
+          notes || null,
+          paymentRef || null,
+          processingConsent,
+          policyConsent,
+          consentVersion,
+          resumeFile.name.slice(0, 255),
+          fileExt,
+          signatureType,
+          r2ObjectKey,
+          resumeFile.size
+        )
+        .run();
+    } catch (_) {
+      // Clean up orphaned R2 object if D1 insert fails
+      try {
+        await env.PRIVATE_UPLOADS.delete(r2ObjectKey);
+      } catch (_) {}
+      return jsonError("Unable to record intake order.", 500);
     }
 
-    if (!upstream.ok) {
-      return jsonError("Upstream intake delivery failed.", 502);
-    }
-
-    return Response.json({ ok: true, submittedAt });
+    return Response.json({
+      ok: true,
+      orderId,
+      paymentStatus: "payment_pending",
+      submittedAt: nowIso
+    });
   } catch (_) {
     return jsonError("Invalid form submission.", 400);
   }

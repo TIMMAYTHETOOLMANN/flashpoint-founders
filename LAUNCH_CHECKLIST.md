@@ -2,31 +2,29 @@
 
 This repository (`C:\Users\timot\Downloads\FLASHPOINT-founders`) is a **standalone Git repository** isolated from your private `FLASHPOINT` workspace.
 
-## 1. Pre-Launch Configuration (`storefront/config.js`)
-Before publishing as a live purchasable service, set:
-- `stripePaymentLink`: Live `https://buy.stripe.com/...` Payment Link for **$5** (one-time, per application package). Set Stripe's post-payment redirect to `https://<your-domain>/intake.html`.
-- `intakeEndpoint`: `"/api/intake"` (backed by `functions/api/intake.js` + `INTAKE_WEBHOOK_URL` secret in Cloudflare Pages) **or** set `externalIntakeUrl` to a vetted HTTPS form provider.
-- `supportEmail`: A real, monitored support email address.
+## 1. Staging Resources to Create in Cloudflare (Isolated from Production)
+1. **D1 Database:** `flashpoint-orders-staging` → apply `migrations/0001_initial_orders.sql`
+2. **R2 Bucket:** `flashpoint-intake-staging` (keep **private**, no public access)
+3. **Turnstile Widget:** Staging widget for your `*.pages.dev` preview hostname
+4. **Pages Bindings (Preview environment):**
+   - `DB` → `flashpoint-orders-staging`
+   - `PRIVATE_UPLOADS` → `flashpoint-intake-staging`
+   - `TURNSTILE_SECRET_KEY` (Encrypted Secret) → staging Turnstile secret
+5. **Frontend Config (`storefront/config.js`):**
+   - Set `turnstileSiteKey` to your staging Turnstile site key.
+   - Keep `stripePaymentLink: ""` during staging until intake tests pass.
 
-## 2. Intake Payload & Destination (`functions/api/intake.js`)
-`POST /api/intake` validates fields, exact `consentVersion` (`"2026-12-05-v1"`), honeypot, per-isolate rate limit, and résumé file (`<= 5 MB`, `.pdf/.doc/.docx/.txt` + magic-byte signature), then forwards `multipart/form-data` over **HTTPS only** (`redirect: "manual"`) to `INTAKE_WEBHOOK_URL` with:
-- `fullName`, `email`, `paymentRef`, `jobUrl`, `notes`
-- `processingConsent` (`"accepted"`), `policyConsent` (`"accepted"`), `consentVersion`, `submittedAt` (server UTC ISO timestamp)
-- `resumeFile` (original filename and binary contents)
+## 2. Production Resources (Only After Staging Passes)
+1. **D1 Database:** `flashpoint-orders-prod` → apply `migrations/0001_initial_orders.sql`
+2. **R2 Bucket:** `flashpoint-intake-prod` (private)
+3. **Turnstile Widget:** Production widget + `TURNSTILE_SECRET_KEY` (Production secret)
+4. **Cloudflare WAF:** Configure one Free-plan rate-limiting rule on `/api/intake` once on your production hostname.
+5. **Stripe & Support:** Set live `stripePaymentLink` (one-time $5, redirecting to `/intake.html`) and real `supportEmail` in `storefront/config.js`.
 
-**Security rule:** Verify access controls, 30-day retention, and deletion on your chosen `INTAKE_WEBHOOK_URL` destination before enabling live intake. Also configure a Cloudflare WAF Rate Limiting rule on `/api/intake` for edge-wide spam protection. Never log résumé contents or expose `INTAKE_WEBHOOK_URL` in frontend JS.
-
-## 3. Manual Payment Verification Procedure (Initial Launch)
-1. Customer completes the **$5** Stripe Payment Link and submits `/intake.html`.
-2. **Do not treat `paymentRef` or form submission as proof of payment.**
-3. Open **Stripe Dashboard → Payments** and manually confirm a **Succeeded ($5.00)** charge matching the customer's email or receipt reference before starting fulfillment.
-4. *(Future milestone)* Automated Stripe checkout/webhook verification can be added later once server-side Stripe secrets and order storage are introduced.
-
-## 4. Deploy & Verify on Cloudflare Pages Staging ($0)
-- **Build output directory:** `storefront` (no build command); `functions/api/intake.js` deploys automatically.
-- Set `INTAKE_WEBHOOK_URL` in Cloudflare Pages → **Settings → Environment variables**.
-- Run end-to-end staging tests against the deployed Cloudflare URL:
-  - [ ] Valid `POST /api/intake` succeeds and `resumeFile` arrives intact at `INTAKE_WEBHOOK_URL` and can be retrieved and deleted.
-  - [ ] Missing/false consent, missing fields, invalid email, `http://` job URL, empty/oversized/unsupported file, and honeypot trigger return `400`.
-  - [ ] Missing `INTAKE_WEBHOOK_URL` returns `503`; failed/unreachable upstream returns `502` without exposing secrets.
-  - [ ] Live `$5` Stripe checkout routes to `/intake.html` and manual payment confirmation succeeds.
+## 3. Staging Verification Checklist
+- [ ] Valid `POST /api/intake` with Turnstile token creates a `payment_pending` row in `flashpoint-orders-staging` and stores the file in `flashpoint-intake-staging` under a random `r2_object_key`.
+- [ ] Response returns `orderId` and `paymentStatus: "payment_pending"` without exposing `r2_object_key` or secrets.
+- [ ] Downloaded R2 object matches the uploaded résumé byte-for-byte.
+- [ ] Missing/expired Turnstile token, missing/false consent, invalid email, `http://` job URL, empty/oversized/spoofed files are rejected (`400`/`403`).
+- [ ] R2 object is not accessible via any public URL.
+- [ ] Manual deletion procedure in [OPERATOR_RUNBOOK.md](docs/OPERATOR_RUNBOOK.md) removes the R2 object and scrubs personal fields in D1.

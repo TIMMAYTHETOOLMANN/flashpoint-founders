@@ -1,0 +1,42 @@
+# FLASHPOINT Founder's Edition — Cloudflare Pages Configuration
+# Replace placeholder database_id values only after creating real D1 databases in Cloudflare.
+# Never commit secrets (.dev.vars, TURNSTILE_SECRET_KEY) to this file.
+
+name = "flashpoint-founders"
+pages_build_output_dir = "storefront"
+compatibility_date = "2026-12-01"
+
+# --- Preview / Staging Environment ---
+# Create staging resources first:
+#   npx wrangler d1 create flashpoint-orders-staging
+#   npx wrangler r2 bucket create flashpoint-intake-staging
+# Then configure bindings in Cloudflare Pages -> Settings -> Bindings (Preview):
+#   DB              -> flashpoint-orders-staging
+#   PRIVATE_UPLOADS -> flashpoint-intake-staging
+#   TURNSTILE_SECRET_KEY (Encrypted Secret) -> staging widget secret
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "flashpoint-orders-staging"
+database_id = "REPLACE_WITH_STAGING_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[env.preview.r2_buckets]]
+binding = "PRIVATE_UPLOADS"
+bucket_name = "flashpoint-intake-staging"
+
+# --- Production Environment ---
+# Create separate production resources before live launch:
+#   npx wrangler d1 create flashpoint-orders-prod
+#   npx wrangler r2 bucket create flashpoint-intake-prod
+# Never allow preview deployments to bind to production D1 or R2.
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "flashpoint-orders-prod"
+database_id = "REPLACE_WITH_PROD_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[env.production.r2_buckets]]
+binding = "PRIVATE_UPLOADS"
+bucket_name = "flashpoint-intake-prod"

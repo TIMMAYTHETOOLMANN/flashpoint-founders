@@ -25,23 +25,18 @@
     <h1 style="font-size: clamp(1.6rem, 3vw, 2.1rem); margin-bottom: 10px;">Submit Your Application Materials</h1>
     <p style="color: var(--silver); margin-bottom: 18px; max-width: 62ch;">
       After completing your $5 Stripe checkout, provide your target job posting and existing r&eacute;sum&eacute; below.
-      Submissions are sent directly over HTTPS; r&eacute;sum&eacute; files are never placed in URL parameters or browser local storage.
+      Submissions are stored privately in Cloudflare R2 and D1; r&eacute;sum&eacute; files are never placed in URL parameters or browser local storage.
     </p>
 
     <div class="notice-box" style="margin-bottom: 22px;">
       <strong>Manual Payment Verification:</strong> Submitting this form does not automatically confirm payment.
-      Orders are accepted for fulfillment only after we manually locate and verify your $5 payment in Stripe.
-    </div>
-
-    <div id="external-intake-banner" class="card" style="display:none; margin-bottom: 24px; border-color: var(--gold-border);">
-      <h2 style="font-size: 1.1rem; margin-bottom: 8px;">Hosted Intake Form Active</h2>
-      <p style="margin-bottom: 14px;">Submit your r&eacute;sum&eacute; and target job link through our vetted HTTPS intake form.</p>
-      <a id="external-intake-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Intake Form</a>
+      Your order enters <code>payment_pending</code> status and is accepted for fulfillment only after we manually
+      locate and verify your $5 payment in Stripe.
     </div>
 
     <div id="endpoint-warning" class="notice-box warn" style="display:none; margin-bottom: 20px;" role="status">
-      Intake submission is not yet active: configure an HTTPS <code>intakeEndpoint</code> (such as <code>/api/intake</code>)
-      or <code>externalIntakeUrl</code> in <code>storefront/config.js</code> before accepting live customer submissions.
+      Intake submission is not yet active: configure <code>turnstileSiteKey</code> in <code>storefront/config.js</code>
+      and attach the <code>DB</code>, <code>PRIVATE_UPLOADS</code>, and <code>TURNSTILE_SECRET_KEY</code> bindings in Cloudflare Pages.
     </div>
 
     <form id="intake-form" class="card" novalidate>
@@ -102,6 +97,8 @@
         </span>
       </label>
 
+      <div id="turnstile-container" style="margin: 16px 0;"></div>
+
       <button id="submit-btn" type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
         Submit Intake Materials
       </button>
@@ -130,23 +127,28 @@
     const submitBtn = document.getElementById("submit-btn");
     const feedback = document.getElementById("intake-feedback");
     const endpointWarning = document.getElementById("endpoint-warning");
-    const extBanner = document.getElementById("external-intake-banner");
-    const extLink = document.getElementById("external-intake-link");
+    const turnstileContainer = document.getElementById("turnstile-container");
 
     const MAX_FILE_BYTES = 5 * 1024 * 1024;
     const ALLOWED_EXT = [".pdf", ".doc", ".docx", ".txt"];
 
-    if (cfg.externalIntakeUrl) {
-      extBanner.style.display = "block";
-      extLink.href = cfg.externalIntakeUrl;
-    }
-
-    if (!cfg.intakeEndpoint) {
+    const isConfigured = Boolean(cfg.intakeEndpoint && cfg.turnstileSiteKey);
+    if (!isConfigured) {
       submitBtn.disabled = true;
-      submitBtn.textContent = "Intake Endpoint Pending Configuration";
-      if (!cfg.externalIntakeUrl) {
-        endpointWarning.style.display = "block";
-      }
+      submitBtn.textContent = "Turnstile & Bindings Pending Configuration";
+      endpointWarning.style.display = "block";
+    } else {
+      const widget = document.createElement("div");
+      widget.className = "cf-turnstile";
+      widget.setAttribute("data-sitekey", cfg.turnstileSiteKey);
+      widget.setAttribute("data-theme", "dark");
+      turnstileContainer.appendChild(widget);
+
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
     }
 
     function showFeedback(kind, message) {
@@ -159,8 +161,8 @@
       event.preventDefault();
       feedback.style.display = "none";
 
-      if (!cfg.intakeEndpoint) {
-        showFeedback("error", "Intake endpoint is not configured.");
+      if (!isConfigured) {
+        showFeedback("error", "Intake service is not configured yet.");
         return;
       }
 
@@ -171,9 +173,16 @@
       const file = fileInput.files && fileInput.files[0];
       const consentOk = document.getElementById("consent-check").checked;
       const policyOk = document.getElementById("policy-check").checked;
+      const turnstileField = form.querySelector('[name="cf-turnstile-response"]');
+      const turnstileToken = turnstileField ? turnstileField.value.trim() : "";
 
       if (!fullName || !email || !jobUrlRaw || !file || !consentOk || !policyOk) {
         showFeedback("error", "Please complete all required fields, attach your résumé, and confirm both consent checkboxes.");
+        return;
+      }
+
+      if (!turnstileToken) {
+        showFeedback("error", "Please complete the Turnstile verification challenge before submitting.");
         return;
       }
 
@@ -225,11 +234,18 @@
         }
 
         form.reset();
+        if (window.turnstile && typeof window.turnstile.reset === "function") {
+          window.turnstile.reset();
+        }
         showFeedback(
           "success",
-          "Intake received. Your order will enter fulfillment once your $5 Stripe payment is manually verified."
+          "Intake received (Order ID: " + payload.orderId + ", status: " + payload.paymentStatus + "). " +
+          "Your order will enter fulfillment only after we manually verify your $5 Stripe payment."
         );
       } catch (err) {
+        if (window.turnstile && typeof window.turnstile.reset === "function") {
+          window.turnstile.reset();
+        }
         showFeedback("error", "Submission failed (" + err.message + "). Please try again or contact support.");
       } finally {
         submitBtn.disabled = false;
