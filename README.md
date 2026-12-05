@@ -1,6 +1,6 @@
 # FLASHPOINT — Founder's Edition
 
-Standalone storefront and launch workspace for **FLASHPOINT Founder's Edition** ($5 human-reviewed application package).
+Standalone storefront and launch workspace for **FLASHPOINT Founder's Edition** ($5 for 15-day full-stack access: automation, email monitoring, automated responses, résumé/cover letter refinement, and automated outreach).
 
 This repository is completely separate from the personal FLASHPOINT v4.x engine and contains no personal candidate profiles, encrypted vaults, or local automation state.
 

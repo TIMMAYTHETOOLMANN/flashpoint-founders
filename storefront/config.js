@@ -4,7 +4,7 @@ window.FLASHPOINT_CONFIG = {
   brandName: "FLASHPOINT",
   edition: "Founder's Edition",
   priceDisplay: "$5",
-  priceUnit: "per application package",
+  priceUnit: "for 15-day full-stack access",
   // Paste your Stripe Payment Link URL here (e.g. "https://buy.stripe.com/...")
   stripePaymentLink: "",
   // Optional: Paste your Google Form or external intake URL here.
