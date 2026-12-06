@@ -31,7 +31,7 @@
     // Native Cloudflare Pages Function endpoint
     intakeEndpoint: "/api/intake",
     // Public Cloudflare Turnstile Site Key (never put TURNSTILE_SECRET_KEY here)
-    turnstileSiteKey: "",
+    turnstileSiteKey: "0x4AAAAAAGieKU6AAlLwJGT5",
     // Set to your real monitored support email address before launch
     supportEmail: ""
   };
