@@ -10,6 +10,59 @@
   <style>
     body {
       overflow-x: hidden;
+      background-color: #0b0d0f;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.07), transparent 45%),
+        radial-gradient(rgba(244, 223, 157, 0.13) 1px, transparent 1px),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.011) 0px, rgba(255, 255, 255, 0.011) 1px, transparent 1px, transparent 5px);
+      background-size: 100% 100%, 42px 42px, auto;
+    }
+    .cc-power-btn {
+      position: absolute;
+      top: 12px;
+      left: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--silver-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .cc-power-btn:hover {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fb7185;
+    }
+    .fp-gold-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 2px 0;
+    }
+    .fp-gold-divider::before,
+    .fp-gold-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.45), transparent);
+    }
+    .fp-gold-divider-bar {
+      width: 34px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #9a7622, #f4df9d, #9a7622);
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.45);
+    }
+    #fp-sparkle-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
     }
     .cc-shell {
       display: grid;
@@ -32,11 +85,11 @@
       overflow-y: auto;
     }
     .cc-brand-box {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 4px 6px 10px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+      padding: 4px 6px 12px 34px;
     }
     .cc-brand-box img {
       width: 28px;
@@ -310,16 +363,53 @@
   </style>
 </head>
 <body>
-  <div id="fp-deco-backdrop" aria-hidden="true"></div>
+  <div id="fp-deco-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none" style="width:100%;height:100%;">
+      <defs>
+        <linearGradient id="fpSteelL" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#2a313a" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#0d1013" stop-opacity="0.1" />
+        </linearGradient>
+        <linearGradient id="fpSteelR" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2a313a" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#0d1013" stop-opacity="0.1" />
+        </linearGradient>
+        <linearGradient id="fpGoldLine" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f4df9d" stop-opacity="0.65" />
+          <stop offset="50%" stop-color="#d4af37" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="#9a7622" stop-opacity="0.06" />
+        </linearGradient>
+      </defs>
+      <polygon points="240,0 500,0 240,220" fill="url(#fpSteelL)" />
+      <polygon points="1440,0 1180,0 1440,220" fill="url(#fpSteelR)" />
+      <line x1="240" y1="220" x2="500" y2="0" stroke="url(#fpGoldLine)" stroke-width="1.2" />
+      <line x1="1440" y1="220" x2="1180" y2="0" stroke="url(#fpGoldLine)" stroke-width="1.2" />
+      <polyline points="290,900 290,260 440,115 1230,115 1380,260 1380,900" fill="none" stroke="rgba(212,175,55,0.12)" stroke-width="1" />
+      <polyline points="260,360 325,425 260,490" fill="none" stroke="rgba(212,175,55,0.18)" stroke-width="1" />
+      <polyline points="1440,360 1375,425 1440,490" fill="none" stroke="rgba(212,175,55,0.18)" stroke-width="1" />
+      <circle cx="340" cy="190" r="1.4" fill="#f4df9d" opacity="0.35" />
+      <circle cx="1365" cy="180" r="1.6" fill="#f4df9d" opacity="0.4" />
+      <circle cx="1395" cy="610" r="1.3" fill="#d4af37" opacity="0.3" />
+      <circle cx="315" cy="740" r="1.5" fill="#f4df9d" opacity="0.28" />
+    </svg>
+  </div>
+  <canvas id="fp-sparkle-canvas" aria-hidden="true"></canvas>
   <div class="cc-shell">
     <aside id="cc-sidebar" class="cc-sidebar" aria-label="FLASHPOINT Command Center navigation">
       <div class="cc-brand-box">
+        <button type="button" id="cc-power-reset-btn" class="cc-power-btn" title="Reset Local Session" aria-label="Reset local session">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+            <line x1="12" y1="2" x2="12" y2="11.5"></line>
+          </svg>
+        </button>
         <img src="assets/flashpoint-mark.svg" alt="FLASHPOINT Shield Crest" />
         <div>
           <div class="cc-brand-title">FLASHPOINT</div>
           <div class="cc-brand-sub">Transition to Target Role</div>
         </div>
       </div>
+      <div class="fp-gold-divider" aria-hidden="true"><span class="fp-gold-divider-bar"></span></div>
 
       <div class="cc-trial-card">
         <div class="cc-trial-label" id="cc-trial-label">72-Hour Trial Window</div>
@@ -1114,6 +1204,51 @@
       document.getElementById("cc-refresh-btn").addEventListener("click", runScout);
       document.getElementById("cc-new-trial-btn").addEventListener("click", () => switchTab("onboard"));
       document.getElementById("cc-banner-start-btn").addEventListener("click", () => switchTab("onboard"));
+      document.getElementById("cc-power-reset-btn").addEventListener("click", () => {
+        localStorage.removeItem(SESSION_KEY);
+        window.location.reload();
+      });
+
+      // Gold sparkle burst on interactive nav tabs & primary buttons (respects prefers-reduced-motion)
+      (function initSparkle() {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const canvas = document.getElementById("fp-sparkle-canvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener("resize", resize);
+        function burst(x, y) {
+          for (let i = 0; i < 12; i++) {
+            const a = (Math.PI * 2 * i) / 12 + Math.random() * 0.4;
+            const s = 1.2 + Math.random() * 2.2;
+            particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, r: 1.5 + Math.random() * 1.5 });
+          }
+        }
+        document.addEventListener("click", (e) => {
+          const t = e.target.closest(".cc-nav-btn, .btn-primary");
+          if (t) burst(e.clientX, e.clientY);
+        });
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particles = particles.filter((p) => p.life > 0.04);
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life *= 0.9;
+            ctx.fillStyle = `rgba(244, 223, 157, ${p.life})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      })();
 
       // Integrated Turnstile + 72h Trial Onboarding inside Command Center
       (function initInlineOnboarding() {
