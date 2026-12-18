@@ -343,6 +343,10 @@
       </div>
 
       <nav class="cc-nav" role="tablist" aria-label="Workspace views">
+        <button type="button" class="cc-nav-btn" data-tab="onboard" role="tab" aria-selected="false">
+          <span class="cc-nav-num">00</span>
+          <span>Onboard &amp; Launch</span>
+        </button>
         <button type="button" class="cc-nav-btn active" data-tab="scout" role="tab" aria-selected="true">
           <span class="cc-nav-num">01</span>
           <span>Scout &amp; Opportunities</span>
@@ -366,7 +370,7 @@
       </nav>
 
       <div class="cc-sidebar-footer">
-        <a href="intake.html" class="btn btn-secondary btn-sm" style="width:100%;">New Trial / Upload Résumé</a>
+        <button type="button" id="cc-new-trial-btn" class="btn btn-secondary btn-sm" style="width:100%;">New Trial / Upload Résumé</button>
         <a href="index.html" style="font-size:0.78rem; color:var(--silver-muted); text-align:center;">Back to Storefront</a>
       </div>
     </aside>
@@ -404,9 +408,71 @@
               <strong>Preview Mode (Illustrative Workspace)</strong>
               <div style="font-size:0.86rem; color:var(--silver); margin-top:2px;">You are viewing the live Command Center layout with sample roles. Upload your résumé and targets to activate your real 72-hour trial.</div>
             </div>
-            <a href="intake.html" class="btn btn-primary btn-sm">Start 3-Day Free Trial</a>
+            <button type="button" id="cc-banner-start-btn" class="btn btn-primary btn-sm">Start 3-Day Free Trial</button>
           </div>
         </div>
+
+        <!-- TAB 00: ONBOARD & LAUNCH -->
+        <section id="tab-onboard" class="cc-panel">
+          <form id="cc-intake-form" class="card" novalidate>
+            <div class="card-kicker">00 / Activate 72-Hour Cardless Trial</div>
+            <p style="font-size:0.88rem; color:var(--silver); margin-bottom:16px;">
+              Provide your target role, compensation, and résumé once. Your embedded FLASHPOINT Jarvis agent will immediately scout live ATS boards and stage tailored materials for your review.
+            </p>
+            <div style="position:absolute; left:-9999px;" aria-hidden="true">
+              <label for="cc-website">Website</label>
+              <input id="cc-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="cc-split" style="margin-bottom:12px;">
+              <div>
+                <label for="cc-fullName" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Full Name *</label>
+                <input id="cc-fullName" name="fullName" type="text" required maxlength="120" class="cc-search" style="width:100%;" placeholder="Jordan Taylor" />
+              </div>
+              <div>
+                <label for="cc-email" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Email *</label>
+                <input id="cc-email" name="email" type="email" required maxlength="160" class="cc-search" style="width:100%;" placeholder="jordan@example.com" />
+              </div>
+            </div>
+            <div class="cc-split" style="margin-bottom:12px;">
+              <div>
+                <label for="cc-targetRoles" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Target Role(s) *</label>
+                <input id="cc-targetRoles" name="targetRoles" type="text" required maxlength="240" class="cc-search" style="width:100%;" placeholder="Automation Engineer, Controls Systems" />
+              </div>
+              <div>
+                <label for="cc-targetComp" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Target Compensation *</label>
+                <input id="cc-targetComp" name="targetCompensation" type="text" required maxlength="120" class="cc-search" style="width:100%;" placeholder="$120,000 - $150,000" />
+              </div>
+            </div>
+            <div class="cc-split" style="margin-bottom:12px;">
+              <div>
+                <label for="cc-locationPref" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Location Preference *</label>
+                <input id="cc-locationPref" name="locationPreference" type="text" required maxlength="160" class="cc-search" style="width:100%;" placeholder="Remote US or Austin, TX" />
+              </div>
+              <div>
+                <label for="cc-jobUrl" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Sample Job URL (optional)</label>
+                <input id="cc-jobUrl" name="jobUrl" type="url" maxlength="500" class="cc-search" style="width:100%;" placeholder="https://boards.greenhouse.io/..." />
+              </div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label for="cc-resume" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Résumé (.pdf, .doc, .docx, .txt · max 5 MB) *</label>
+              <input id="cc-resume" name="resume" type="file" accept=".pdf,.doc,.docx,.txt" required style="color:var(--silver); font-size:0.86rem;" />
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px; font-size:0.84rem; color:var(--silver);">
+              <label style="display:flex; gap:8px; align-items:flex-start;">
+                <input type="checkbox" name="processingConsent" value="accepted" required />
+                <span>I authorize FLASHPOINT to process my résumé and target criteria solely to scout roles and prepare materials for my review.</span>
+              </label>
+              <label style="display:flex; gap:8px; align-items:flex-start;">
+                <input type="checkbox" name="policyConsent" value="accepted" required />
+                <span>I accept the <a href="privacy.html" target="_blank">Privacy Policy</a> and <a href="terms.html" target="_blank">Terms of Service</a> (3-day cardless trial, then $6.67/month to continue).</span>
+              </label>
+            </div>
+            <input type="hidden" name="consentVersion" value="2026-12-v3-trial" />
+            <div id="cc-turnstile-container" style="margin-bottom:14px;"></div>
+            <button id="cc-intake-submit" type="submit" class="btn btn-primary">Activate 72h Trial &amp; Launch Jarvis Agent</button>
+            <div id="cc-intake-feedback" class="notice-box" style="display:none; margin-top:12px;" role="status" aria-live="polite"></div>
+          </form>
+        </section>
 
         <!-- TAB 01: SCOUT & OPPORTUNITIES -->
         <section id="tab-scout" class="cc-panel active">
@@ -642,6 +708,7 @@
 
       function switchTab(tabId) {
         const titles = {
+          onboard: "00 / Onboard & Launch",
           scout: "01 / Scout & Opportunities",
           audit: "02 / Pre-Submit Audit",
           outbound: "03 / Outbound & Follow-Up",
@@ -1045,6 +1112,78 @@
 
       document.getElementById("scout-run-btn").addEventListener("click", runScout);
       document.getElementById("cc-refresh-btn").addEventListener("click", runScout);
+      document.getElementById("cc-new-trial-btn").addEventListener("click", () => switchTab("onboard"));
+      document.getElementById("cc-banner-start-btn").addEventListener("click", () => switchTab("onboard"));
+
+      // Integrated Turnstile + 72h Trial Onboarding inside Command Center
+      (function initInlineOnboarding() {
+        const container = document.getElementById("cc-turnstile-container");
+        if (cfg.turnstileSiteKey && container) {
+          const w = document.createElement("div");
+          w.className = "cf-turnstile";
+          w.setAttribute("data-sitekey", cfg.turnstileSiteKey);
+          w.setAttribute("data-theme", "dark");
+          container.appendChild(w);
+          const s = document.createElement("script");
+          s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+          s.async = true;
+          s.defer = true;
+          document.head.appendChild(s);
+        }
+
+        const intakeForm = document.getElementById("cc-intake-form");
+        const submitBtn = document.getElementById("cc-intake-submit");
+        const fb = document.getElementById("cc-intake-feedback");
+
+        intakeForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          fb.style.display = "none";
+          const fd = new FormData(intakeForm);
+          const file = document.getElementById("cc-resume").files[0];
+          if (!file || file.size === 0 || file.size > 5 * 1024 * 1024) {
+            fb.style.display = "block";
+            fb.className = "notice-box warn";
+            fb.textContent = "Please attach a résumé file (.pdf, .doc, .docx, or .txt) under 5 MB.";
+            return;
+          }
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Activating 72h Trial...";
+          try {
+            const res = await fetch(cfg.intakeEndpoint || "/api/intake", { method: "POST", body: fd });
+            const payload = await res.json();
+            if (!res.ok || !payload.ok) {
+              throw new Error((payload && payload.error) || `Server returned ${res.status}`);
+            }
+            if (!payload.sessionToken) {
+              throw new Error("Session token was not returned by intake.");
+            }
+            saveSession({
+              orderId: payload.orderId,
+              submittedAt: payload.submittedAt,
+              sessionToken: payload.sessionToken
+            });
+            intakeForm.reset();
+            if (window.turnstile && typeof window.turnstile.reset === "function") {
+              window.turnstile.reset();
+            }
+            fb.style.display = "block";
+            fb.className = "notice-box success";
+            fb.textContent = `Trial activated (${payload.orderId}). Launching Jarvis Scout...`;
+            switchTab("scout");
+            await boot();
+          } catch (err) {
+            if (window.turnstile && typeof window.turnstile.reset === "function") {
+              window.turnstile.reset();
+            }
+            fb.style.display = "block";
+            fb.className = "notice-box warn";
+            fb.textContent = err.message;
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Activate 72h Trial & Launch Jarvis Agent";
+          }
+        });
+      })();
 
       async function boot() {
         session = loadSession();
