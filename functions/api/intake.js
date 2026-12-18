@@ -41,6 +41,19 @@ function randomHex(byteLength) {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+async function signOrderSession(orderId, submittedAt, secret) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(`${orderId}:${submittedAt}`));
+  return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 function getExtension(lowerName) {
   for (const ext of ALLOWED_EXT) {
     if (lowerName.endsWith(ext)) return ext;
@@ -283,9 +296,16 @@ export async function onRequestPost(context) {
       return jsonError("Unable to record trial intake.", 500);
     }
 
+    const sessionToken = await signOrderSession(
+      orderId,
+      nowIso,
+      env.AGENT_SESSION_SECRET || env.TURNSTILE_SECRET_KEY
+    );
+
     return Response.json({
       ok: true,
       orderId,
+      sessionToken,
       paymentStatus: "trial_no_card",
       fulfillmentStatus: "trial_requested",
       submittedAt: nowIso
