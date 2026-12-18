@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLASHPOINT | Command Center</title>
+  <meta name="description" content="FLASHPOINT Founder's Edition Command Center: live ATS role scouting, zero-fabrication tailoring, pre-submit audit, outbound tracking, and embedded NVIDIA NIM agent." />
+  <link rel="icon" type="image/svg+xml" href="assets/flashpoint-mark.svg" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body {
+      overflow-x: hidden;
+    }
+    .cc-shell {
+      display: grid;
+      grid-template-columns: 268px 1fr;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+    .cc-sidebar {
+      background: linear-gradient(180deg, #161b21 0%, #0d1014 52%, #080a0d 100%);
+      border-right: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: inset -1px 0 0 rgba(244, 223, 157, 0.08), 10px 0 36px rgba(0, 0, 0, 0.65);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .cc-brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px 10px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+    }
+    .cc-brand-box img {
+      width: 28px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+    .cc-brand-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: 0.08em;
+      background: linear-gradient(180deg, #f7e6b2 0%, #d4af37 65%, #9f7a24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .cc-brand-sub {
+      font-size: 0.72rem;
+      color: var(--silver-muted);
+      margin-top: 2px;
+    }
+    .cc-trial-card {
+      background: linear-gradient(160deg, rgba(26, 31, 39, 0.94), rgba(13, 16, 20, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    .cc-trial-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+    .cc-trial-timer {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--platinum);
+      margin-top: 3px;
+    }
+    .cc-metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+    .cc-metric-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.78rem;
+    }
+    .cc-metric-row span {
+      color: var(--silver);
+    }
+    .cc-metric-row strong {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--gold-bright);
+      font-size: 0.88rem;
+    }
+    .cc-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .cc-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--silver);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .cc-nav-btn:hover {
+      background: rgba(212, 175, 55, 0.08);
+      border-color: rgba(212, 175, 55, 0.25);
+      color: var(--platinum);
+    }
+    .cc-nav-btn.active {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.18), rgba(212, 175, 55, 0.04));
+      border-color: rgba(212, 175, 55, 0.45);
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+    .cc-nav-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--gold);
+      opacity: 0.85;
+    }
+    .cc-sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cc-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .cc-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 13, 15, 0.88);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .cc-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .cc-topbar-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--platinum);
+      margin: 0;
+    }
+    .cc-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cc-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--silver);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .cc-icon-btn:hover {
+      border-color: var(--gold-border);
+      color: var(--gold-bright);
+    }
+    .cc-content {
+      padding: 22px 24px 48px;
+      max-width: 1120px;
+      width: 100%;
+    }
+    .cc-panel {
+      display: none;
+    }
+    .cc-panel.active {
+      display: block;
+    }
+    .cc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .cc-search {
+      flex: 1;
+      min-width: 210px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--platinum);
+      font-size: 0.88rem;
+    }
+    .cc-split {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .cc-pre {
+      white-space: pre-wrap;
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color: var(--platinum);
+      background: rgba(8, 10, 13, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    .cc-chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding: 12px;
+      background: rgba(8, 10, 13, 0.68);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .cc-msg {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .cc-msg-user {
+      align-self: flex-end;
+      max-width: 82%;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      color: var(--platinum);
+    }
+    .cc-msg-agent {
+      align-self: flex-start;
+      max-width: 90%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--silver);
+    }
+    .cc-mobile-menu-btn {
+      display: none;
+    }
+    @media (max-width: 920px) {
+      .cc-shell {
+        grid-template-columns: 1fr;
+      }
+      .cc-sidebar {
+        position: fixed;
+        left: -290px;
+        top: 0;
+        width: 268px;
+        z-index: 40;
+        transition: left 0.22s ease;
+      }
+      .cc-sidebar.open {
+        left: 0;
+      }
+      .cc-mobile-menu-btn {
+        display: inline-flex;
+      }
+      .cc-split {
+        grid-template-columns: 1fr;
+      }
+      .cc-content {
+        padding: 16px 14px 40px;
+      }
+      .cc-topbar {
+        padding: 10px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="fp-deco-backdrop" aria-hidden="true"></div>
+  <div class="cc-shell">
+    <aside id="cc-sidebar" class="cc-sidebar" aria-label="FLASHPOINT Command Center navigation">
+      <div class="cc-brand-box">
+        <img src="assets/flashpoint-mark.svg" alt="FLASHPOINT Shield Crest" />
+        <div>
+          <div class="cc-brand-title">FLASHPOINT</div>
+          <div class="cc-brand-sub">Transition to Target Role</div>
+        </div>
+      </div>
+
+      <div class="cc-trial-card">
+        <div class="cc-trial-label" id="cc-trial-label">72-Hour Trial Window</div>
+        <div class="cc-trial-timer" id="cc-trial-timer">Initializing...</div>
+        <div style="font-size:0.74rem; color:var(--silver-muted); margin-top:4px;" id="cc-trial-meta">No credit card required</div>
+      </div>
+
+      <div class="cc-metrics-grid">
+        <div class="cc-metric-row">
+          <span>Matched Roles</span>
+          <strong id="metric-matched">0</strong>
+        </div>
+        <div class="cc-metric-row">
+          <span>Outbound Applications</span>
+          <strong id="metric-outbound">0</strong>
+        </div>
+        <div class="cc-metric-row">
+          <span>Legitimate Follow-Up</span>
+          <strong id="metric-followup">0</strong>
+        </div>
+      </div>
+
+      <nav class="cc-nav" role="tablist" aria-label="Workspace views">
+        <button type="button" class="cc-nav-btn active" data-tab="scout" role="tab" aria-selected="true">
+          <span class="cc-nav-num">01</span>
+          <span>Scout &amp; Opportunities</span>
+        </button>
+        <button type="button" class="cc-nav-btn" data-tab="audit" role="tab" aria-selected="false">
+          <span class="cc-nav-num">02</span>
+          <span>Pre-Submit Audit</span>
+        </button>
+        <button type="button" class="cc-nav-btn" data-tab="outbound" role="tab" aria-selected="false">
+          <span class="cc-nav-num">03</span>
+          <span>Outbound &amp; Follow-Up</span>
+        </button>
+        <button type="button" class="cc-nav-btn" data-tab="copilot" role="tab" aria-selected="false">
+          <span class="cc-nav-num">04</span>
+          <span>Embedded Agent</span>
+        </button>
+        <button type="button" class="cc-nav-btn" data-tab="billing" role="tab" aria-selected="false">
+          <span class="cc-nav-num">05</span>
+          <span>Trial &amp; Access</span>
+        </button>
+      </nav>
+
+      <div class="cc-sidebar-footer">
+        <a href="intake.html" class="btn btn-secondary btn-sm" style="width:100%;">New Trial / Upload Résumé</a>
+        <a href="index.html" style="font-size:0.78rem; color:var(--silver-muted); text-align:center;">Back to Storefront</a>
+      </div>
+    </aside>
+
+    <div class="cc-main">
+      <header class="cc-topbar">
+        <div class="cc-topbar-left">
+          <button id="cc-mobile-menu-btn" type="button" class="cc-icon-btn cc-mobile-menu-btn" aria-label="Toggle sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 class="cc-topbar-title" id="cc-topbar-title">01 / Scout &amp; Opportunities</h1>
+          <span class="pill pill-blue" id="cc-mode-pill">Connecting...</span>
+        </div>
+        <div class="cc-topbar-right">
+          <button id="cc-refresh-btn" type="button" class="cc-icon-btn" title="Refresh & Re-Scout" aria-label="Refresh and re-scout">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="cc-content">
+        <div id="cc-paywall-banner" class="notice-box warn" style="display:none; margin-bottom:18px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <strong>72-Hour Free Trial Ended</strong>
+              <div style="font-size:0.86rem; margin-top:2px;">Restore full FLASHPOINT scouting, tailoring, and agent access for $6.67/month.</div>
+            </div>
+            <a id="cc-paywall-cta" href="https://buy.stripe.com/4gM5kDgoLbkqfEj64b5J600" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Continue for $6.67/month</a>
+          </div>
+        </div>
+
+        <div id="cc-onboarding-banner" class="notice-box" style="display:none; margin-bottom:18px; border-color:var(--gold-border);">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <strong>Preview Mode (Illustrative Workspace)</strong>
+              <div style="font-size:0.86rem; color:var(--silver); margin-top:2px;">You are viewing the live Command Center layout with sample roles. Upload your résumé and targets to activate your real 72-hour trial.</div>
+            </div>
+            <a href="intake.html" class="btn btn-primary btn-sm">Start 3-Day Free Trial</a>
+          </div>
+        </div>
+
+        <!-- TAB 01: SCOUT & OPPORTUNITIES -->
+        <section id="tab-scout" class="cc-panel active">
+          <div class="cc-toolbar">
+            <input id="scout-filter" class="cc-search" type="search" placeholder="Filter matched roles by title, company, or location..." />
+            <button id="scout-run-btn" type="button" class="btn btn-primary btn-sm">Re-Run Live ATS Scout</button>
+          </div>
+
+          <div id="scout-status" class="notice-box" style="margin-bottom:14px;">Preparing FLASHPOINT scout...</div>
+          <div id="scout-brief" class="card" style="margin-bottom:16px; display:none;">
+            <div class="card-kicker">NVIDIA NIM Readiness Brief</div>
+            <div id="scout-brief-text" style="white-space:pre-wrap; font-size:0.9rem; color:var(--platinum);"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-kicker">Live ATS Opportunity Pipeline</div>
+            <div id="scout-jobs-list" class="status-rows"></div>
+          </div>
+        </section>
+
+        <!-- TAB 02: PRE-SUBMIT AUDIT & TAILORING -->
+        <section id="tab-audit" class="cc-panel">
+          <div class="cc-split">
+            <div class="card">
+              <div class="card-kicker">Pre-Submit Audit Queue</div>
+              <p style="font-size:0.86rem; color:var(--silver); margin-bottom:12px;">
+                Nothing is submitted automatically. Select a role from Scout or generate a tailored package to review every line before approving.
+              </p>
+              <div id="audit-target-meta" class="notice-box" style="margin-bottom:12px;">No role selected yet. Click "Tailor &amp; Stage" on any role in 01 / Scout.</div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button id="audit-approve-btn" type="button" class="btn btn-primary btn-sm" disabled>Approve &amp; Stage for Submission</button>
+                <button id="audit-copy-btn" type="button" class="btn btn-secondary btn-sm" disabled>Copy Package</button>
+                <button id="audit-download-btn" type="button" class="btn btn-secondary btn-sm" disabled>Download .txt</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-kicker">Zero-Fabrication Tailored Materials</div>
+              <div id="audit-output" class="cc-pre">Select a role to generate a tailored summary, aligned résumé bullets, cover letter draft, and fact-check notes.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 03: OUTBOUND & FOLLOW-UP -->
+        <section id="tab-outbound" class="cc-panel">
+          <div class="cc-split">
+            <div class="card">
+              <div class="card-kicker">Outbound Applications &amp; Status</div>
+              <p style="font-size:0.85rem; color:var(--silver); margin-bottom:12px;">
+                Track every staged or submitted application and log real employer replies (interview offers, skill tests, recruiter responses).
+              </p>
+              <div id="outbound-list" class="status-rows"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-kicker">Follow-Up Draft Generator</div>
+              <p style="font-size:0.85rem; color:var(--silver); margin-bottom:12px;">
+                Generate a zero-fabrication follow-up email for any tracked role before sending from your inbox.
+              </p>
+              <div id="followup-output" class="cc-pre" style="margin-bottom:10px;">Click "Draft Follow-Up" on any tracked application to generate a tailored follow-up note.</div>
+              <button id="followup-copy-btn" type="button" class="btn btn-secondary btn-sm" disabled>Copy Follow-Up Draft</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 04: EMBEDDED AGENT COPILOT -->
+        <section id="tab-copilot" class="cc-panel">
+          <div class="card">
+            <div class="card-kicker">FLASHPOINT Embedded Agent · NVIDIA NIM</div>
+            <p style="font-size:0.86rem; color:var(--silver); margin-bottom:12px;">
+              Ask about role fit, compensation positioning, résumé gaps, or interview preparation grounded in your uploaded résumé.
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+              <button type="button" class="btn btn-secondary btn-sm cc-quick-q" data-q="Which matched role is the strongest fit for my background and why?">Best fit for me?</button>
+              <button type="button" class="btn btn-secondary btn-sm cc-quick-q" data-q="What are the top 3 résumé improvements I should approve before applying?">Top 3 résumé tweaks</button>
+              <button type="button" class="btn btn-secondary btn-sm cc-quick-q" data-q="Give me 3 likely interview questions for my top matched role and how to answer them from my experience.">Interview prep</button>
+            </div>
+            <div id="cc-chat-log" class="cc-chat-log">
+              <div class="cc-msg cc-msg-agent">FLASHPOINT Agent online. Ask a question or pick a quick prompt above.</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <input id="cc-chat-input" type="text" maxlength="1000" class="cc-search" placeholder="Ask your FLASHPOINT Agent..." />
+              <button id="cc-chat-send" type="button" class="btn btn-primary btn-sm">Send</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 05: TRIAL & ACCESS -->
+        <section id="tab-billing" class="cc-panel">
+          <div class="cc-split">
+            <div class="card">
+              <div class="card-kicker">Active Trial Session</div>
+              <div id="billing-session-info" class="status-rows" style="margin-bottom:14px;"></div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <a id="billing-stripe-link" href="https://buy.stripe.com/4gM5kDgoLbkqfEj64b5J600" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Continue After Trial ($6.67/month)</a>
+                <button id="billing-clear-btn" type="button" class="btn btn-secondary btn-sm">Clear Local Session</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-kicker">Restore Existing Session</div>
+              <p style="font-size:0.85rem; color:var(--silver); margin-bottom:12px;">
+                Paste your Order ID, Submission Timestamp, and Session Token to reconnect an active 72-hour trial or paid workspace.
+              </p>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <input id="restore-order-id" type="text" class="cc-search" placeholder="Order ID (e.g. fp_...)" />
+                <input id="restore-submitted-at" type="text" class="cc-search" placeholder="Submitted At ISO timestamp" />
+                <input id="restore-token" type="password" class="cc-search" placeholder="Session Token" />
+                <button id="restore-btn" type="button" class="btn btn-secondary btn-sm">Connect Session</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      const SESSION_KEY = "fp_trial_session";
+      const TRACKER_PREFIX = "fp_tracker_";
+      const cfg = window.FLASHPOINT_CONFIG || {};
+      const stripeUrl = cfg.stripePaymentLink || "https://buy.stripe.com/4gM5kDgoLbkqfEj64b5J600";
+      document.getElementById("cc-paywall-cta").href = stripeUrl;
+      document.getElementById("billing-stripe-link").href = stripeUrl;
+
+      const SAMPLE_JOBS = [
+        { company: "Anduril", title: "Senior Automation & Controls Engineer", location: "Costa Mesa, CA", url: "https://boards.greenhouse.io/andurilindustries", matchScore: 92 },
+        { company: "Figure AI", title: "Manufacturing Systems Engineer", location: "San Jose, CA", url: "https://boards.greenhouse.io/figureai", matchScore: 87 },
+        { company: "Zoox", title: "Production Test & Integration Engineer", location: "Foster City, CA", url: "https://jobs.lever.co/zoox", matchScore: 84 }
+      ];
+
+      let session = null;
+      let sessionMeta = null;
+      let matchedJobs = [];
+      let currentAudit = null;
+      let trackerItems = [];
+      let trialTimerInterval = null;
+
+      function loadSession() {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.orderId && parsed.sessionToken && parsed.submittedAt) {
+            return parsed;
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function saveSession(s) {
+        session = s;
+        localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+      }
+
+      function loadTracker() {
+        const key = TRACKER_PREFIX + (session ? session.orderId : "preview");
+        try {
+          const raw = localStorage.getItem(key);
+          trackerItems = raw ? JSON.parse(raw) : [];
+        } catch (_) {
+          trackerItems = [];
+        }
+      }
+
+      function saveTracker() {
+        const key = TRACKER_PREFIX + (session ? session.orderId : "preview");
+        localStorage.setItem(key, JSON.stringify(trackerItems));
+        updateMetrics();
+        renderOutbound();
+      }
+
+      function updateMetrics() {
+        document.getElementById("metric-matched").textContent = String(matchedJobs.length);
+        document.getElementById("metric-outbound").textContent = String(trackerItems.length);
+        const followups = trackerItems.filter((i) => ["Responded", "Interview Offer", "Skill Test"].includes(i.status)).length;
+        document.getElementById("metric-followup").textContent = String(followups);
+      }
+
+      function updateTrialCountdown() {
+        const timerEl = document.getElementById("cc-trial-timer");
+        const metaEl = document.getElementById("cc-trial-meta");
+        const labelEl = document.getElementById("cc-trial-label");
+        const pillEl = document.getElementById("cc-mode-pill");
+
+        if (!session) {
+          labelEl.textContent = "Preview Workspace";
+          timerEl.textContent = "72:00:00";
+          metaEl.textContent = "Start a 3-day free trial to activate live NIM scouting";
+          pillEl.textContent = "PREVIEW MODE";
+          pillEl.className = "pill pill-blue";
+          return;
+        }
+
+        if (sessionMeta && sessionMeta.paymentStatus === "paid_verified") {
+          labelEl.textContent = "Subscription Active";
+          timerEl.textContent = "PAID · $6.67/mo";
+          metaEl.textContent = "Unlimited scouting & tailoring active";
+          pillEl.textContent = "PAID VERIFIED";
+          pillEl.className = "pill pill-green";
+          return;
+        }
+
+        const endsAt = sessionMeta && sessionMeta.trialEndsAt ? Date.parse(sessionMeta.trialEndsAt) : null;
+        if (!endsAt) {
+          timerEl.textContent = "72h Ready";
+          metaEl.textContent = "Trial clock starts on first scout";
+          pillEl.textContent = "TRIAL READY";
+          pillEl.className = "pill pill-gold";
+          return;
+        }
+
+        const remainingMs = endsAt - Date.now();
+        if (remainingMs <= 0) {
+          timerEl.textContent = "00h 00m 00s";
+          metaEl.textContent = "Trial expired — subscribe to restore";
+          pillEl.textContent = "TRIAL EXPIRED";
+          pillEl.className = "pill pill-warn";
+          document.getElementById("cc-paywall-banner").style.display = "block";
+          return;
+        }
+
+        const hrs = Math.floor(remainingMs / 3600000);
+        const mins = Math.floor((remainingMs % 3600000) / 60000);
+        const secs = Math.floor((remainingMs % 60000) / 1000);
+        timerEl.textContent = `${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
+        metaEl.textContent = `Ends ${new Date(endsAt).toLocaleString()}`;
+        pillEl.textContent = "TRIAL ACTIVE";
+        pillEl.className = "pill pill-green";
+      }
+
+      function switchTab(tabId) {
+        const titles = {
+          scout: "01 / Scout & Opportunities",
+          audit: "02 / Pre-Submit Audit",
+          outbound: "03 / Outbound & Follow-Up",
+          copilot: "04 / Embedded Agent",
+          billing: "05 / Trial & Access"
+        };
+        document.querySelectorAll(".cc-nav-btn").forEach((b) => {
+          const active = b.dataset.tab === tabId;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        document.querySelectorAll(".cc-panel").forEach((p) => {
+          p.classList.toggle("active", p.id === "tab-" + tabId);
+        });
+        document.getElementById("cc-topbar-title").textContent = titles[tabId] || "Command Center";
+        document.getElementById("cc-sidebar").classList.remove("open");
+      }
+
+      document.querySelectorAll(".cc-nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("cc-mobile-menu-btn").addEventListener("click", () => {
+        document.getElementById("cc-sidebar").classList.toggle("open");
+      });
+
+      function renderJobs() {
+        const list = document.getElementById("scout-jobs-list");
+        const query = (document.getElementById("scout-filter").value || "").toLowerCase().trim();
+        list.innerHTML = "";
+
+        const filtered = matchedJobs.filter((j) => {
+          if (!query) return true;
+          return `${j.company} ${j.title} ${j.location}`.toLowerCase().includes(query);
+        });
+
+        if (!filtered.length) {
+          list.innerHTML = '<div class="notice-box">No matching roles found for the current filter.</div>';
+          return;
+        }
+
+        filtered.forEach((job) => {
+          const row = document.createElement("div");
+          row.className = "status-row";
+
+          const left = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "status-row-label";
+          title.textContent = `${job.company} — ${job.title}`;
+          const note = document.createElement("div");
+          note.className = "status-row-note";
+          note.textContent = `${job.location} · Fit Score: ${job.matchScore}%`;
+          left.appendChild(title);
+          left.appendChild(note);
+
+          const actions = document.createElement("div");
+          actions.style.display = "flex";
+          actions.style.gap = "8px";
+          actions.style.flexWrap = "wrap";
+
+          const openLink = document.createElement("a");
+          openLink.href = job.url;
+          openLink.target = "_blank";
+          openLink.rel = "noopener noreferrer";
+          openLink.className = "btn btn-secondary btn-sm";
+          openLink.textContent = "Open Posting";
+
+          const tailorBtn = document.createElement("button");
+          tailorBtn.type = "button";
+          tailorBtn.className = "btn btn-primary btn-sm";
+          tailorBtn.textContent = "Tailor & Stage";
+          tailorBtn.addEventListener("click", () => tailorJob(job, tailorBtn));
+
+          actions.appendChild(openLink);
+          actions.appendChild(tailorBtn);
+          row.appendChild(left);
+          row.appendChild(actions);
+          list.appendChild(row);
+        });
+      }
+
+      document.getElementById("scout-filter").addEventListener("input", renderJobs);
+
+      async function callAgent(payload) {
+        const res = await fetch("/api/agent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...session, ...payload })
+        });
+        const data = await res.json();
+        if (res.status === 402 || data.trialExpired) {
+          document.getElementById("cc-paywall-banner").style.display = "block";
+          updateTrialCountdown();
+          throw new Error(data.error || "72-hour trial expired.");
+        }
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `Agent returned ${res.status}`);
+        }
+        return data;
+      }
+
+      async function runScout() {
+        const statusEl = document.getElementById("scout-status");
+        const briefCard = document.getElementById("scout-brief");
+        const briefText = document.getElementById("scout-brief-text");
+
+        if (!session) {
+          document.getElementById("cc-onboarding-banner").style.display = "block";
+          matchedJobs = SAMPLE_JOBS;
+          statusEl.className = "notice-box";
+          statusEl.textContent = "Showing 3 illustrative roles in Preview Mode. Submit your résumé on Start 3-Day Free Trial for live ATS scouting.";
+          briefCard.style.display = "block";
+          briefText.textContent = "• Preview Readiness Brief: Upload your résumé and target role criteria to activate live Greenhouse & Lever scouting powered by NVIDIA NIM.\n• Click 'Tailor & Stage' on any sample role to inspect the Pre-Submit Audit workflow.";
+          updateMetrics();
+          renderJobs();
+          updateTrialCountdown();
+          return;
+        }
+
+        document.getElementById("cc-onboarding-banner").style.display = "none";
+        statusEl.className = "notice-box";
+        statusEl.textContent = "Scouting live Greenhouse & Lever ATS boards with FLASHPOINT Agent...";
+
+        try {
+          const data = await callAgent({ action: "scout" });
+          matchedJobs = data.matchedJobs || [];
+          if (data.trialEndsAt) {
+            sessionMeta = sessionMeta || {};
+            sessionMeta.trialEndsAt = data.trialEndsAt;
+          }
+          statusEl.className = "notice-box success";
+          statusEl.textContent = `Scout complete — ${matchedJobs.length} live matching roles found.`;
+          if (data.agentBrief) {
+            briefCard.style.display = "block";
+            briefText.textContent = data.agentBrief;
+          }
+          updateMetrics();
+          renderJobs();
+          updateTrialCountdown();
+        } catch (err) {
+          statusEl.className = "notice-box warn";
+          statusEl.textContent = err.message;
+        }
+      }
+
+      async function tailorJob(job, btn) {
+        const metaEl = document.getElementById("audit-target-meta");
+        const outEl = document.getElementById("audit-output");
+        const approveBtn = document.getElementById("audit-approve-btn");
+        const copyBtn = document.getElementById("audit-copy-btn");
+        const dlBtn = document.getElementById("audit-download-btn");
+
+        switchTab("audit");
+        metaEl.className = "notice-box";
+        metaEl.textContent = `Target: ${job.company} — ${job.title} (${job.location})`;
+        outEl.textContent = `Generating zero-fabrication tailored materials for ${job.company}...`;
+        approveBtn.disabled = true;
+        copyBtn.disabled = true;
+        dlBtn.disabled = true;
+
+        if (!session) {
+          const samplePkg = `### Tailored Summary (Illustrative Preview)\nSystems & automation engineer experienced in PLC/robotics integration and production reliability.\n\n### Aligned Résumé Bullets\n• Automated multi-axis assembly cells and reduced changeover downtime.\n• Led cross-functional commissioning and validation under tight production schedules.\n\n### Cover Letter Draft\nDear ${job.company} Hiring Team,\nI am excited to apply for ${job.title}. My background aligns directly with your production systems roadmap...\n\n### Fact-Check Notes\nPreview sample only — start your 3-day free trial to tailor from your actual résumé.`;
+          currentAudit = { job, text: samplePkg };
+          outEl.textContent = samplePkg;
+          approveBtn.disabled = false;
+          copyBtn.disabled = false;
+          dlBtn.disabled = false;
+          return;
+        }
+
+        if (btn) { btn.disabled = true; btn.textContent = "Tailoring..."; }
+        try {
+          const data = await callAgent({
+            action: "tailor",
+            company: job.company,
+            jobTitle: job.title,
+            jobUrl: job.url
+          });
+          currentAudit = { job, text: data.tailoredPackage || "" };
+          outEl.textContent = currentAudit.text;
+          metaEl.className = "notice-box success";
+          metaEl.textContent = `Ready for Pre-Submit Audit: ${job.company} — ${job.title}`;
+          approveBtn.disabled = false;
+          copyBtn.disabled = false;
+          dlBtn.disabled = false;
+        } catch (err) {
+          metaEl.className = "notice-box warn";
+          metaEl.textContent = err.message;
+          outEl.textContent = err.message;
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = "Tailor & Stage"; }
+        }
+      }
+
+      document.getElementById("audit-approve-btn").addEventListener("click", () => {
+        if (!currentAudit) return;
+        const { job, text } = currentAudit;
+        const exists = trackerItems.some((i) => i.company === job.company && i.title === job.title);
+        if (!exists) {
+          trackerItems.unshift({
+            id: "app_" + Date.now(),
+            company: job.company,
+            title: job.title,
+            url: job.url,
+            status: "Staged (Approved)",
+            updatedAt: new Date().toISOString(),
+            packagePreview: text.slice(0, 400)
+          });
+          saveTracker();
+        }
+        switchTab("outbound");
+      });
+
+      document.getElementById("audit-copy-btn").addEventListener("click", async () => {
+        if (!currentAudit) return;
+        await navigator.clipboard.writeText(currentAudit.text);
+        document.getElementById("audit-copy-btn").textContent = "Copied!";
+        setTimeout(() => { document.getElementById("audit-copy-btn").textContent = "Copy Package"; }, 1800);
+      });
+
+      document.getElementById("audit-download-btn").addEventListener("click", () => {
+        if (!currentAudit) return;
+        const blob = new Blob([currentAudit.text], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${currentAudit.job.company.replace(/[^a-z0-9]+/gi, "_")}_package.txt`;
+        a.click();
+      });
+
+      function renderOutbound() {
+        const list = document.getElementById("outbound-list");
+        list.innerHTML = "";
+        if (!trackerItems.length) {
+          list.innerHTML = '<div class="notice-box">No applications staged yet. Approve a tailored package in 02 / Pre-Submit Audit to track it here.</div>';
+          return;
+        }
+
+        const statuses = ["Staged (Approved)", "Applied", "Responded", "Interview Offer", "Skill Test", "Archived"];
+        trackerItems.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "status-row";
+          row.style.flexWrap = "wrap";
+
+          const left = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "status-row-label";
+          title.textContent = `${item.company} — ${item.title}`;
+          const note = document.createElement("div");
+          note.className = "status-row-note";
+          note.textContent = `Updated ${new Date(item.updatedAt).toLocaleString()}`;
+          left.appendChild(title);
+          left.appendChild(note);
+
+          const right = document.createElement("div");
+          right.style.display = "flex";
+          right.style.gap = "8px";
+          right.style.alignItems = "center";
+
+          const sel = document.createElement("select");
+          sel.style.background = "var(--bg-elevated)";
+          sel.style.color = "var(--platinum)";
+          sel.style.border = "1px solid var(--border-subtle)";
+          sel.style.borderRadius = "6px";
+          sel.style.padding = "6px 8px";
+          sel.style.fontSize = "0.8rem";
+          statuses.forEach((st) => {
+            const opt = document.createElement("option");
+            opt.value = st;
+            opt.textContent = st;
+            if (item.status === st) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.addEventListener("change", () => {
+            trackerItems[idx].status = sel.value;
+            trackerItems[idx].updatedAt = new Date().toISOString();
+            saveTracker();
+          });
+
+          const fuBtn = document.createElement("button");
+          fuBtn.type = "button";
+          fuBtn.className = "btn btn-secondary btn-sm";
+          fuBtn.textContent = "Draft Follow-Up";
+          fuBtn.addEventListener("click", () => draftFollowup(item, fuBtn));
+
+          right.appendChild(sel);
+          right.appendChild(fuBtn);
+          row.appendChild(left);
+          row.appendChild(right);
+          list.appendChild(row);
+        });
+      }
+
+      async function draftFollowup(item, btn) {
+        const outEl = document.getElementById("followup-output");
+        const copyBtn = document.getElementById("followup-copy-btn");
+        copyBtn.disabled = true;
+
+        if (!session) {
+          outEl.textContent = `Subject: Following up — ${item.title} application\n\nHi ${item.company} Hiring Team,\nI recently submitted my application for ${item.title} and wanted to reaffirm my interest... (Start a 3-day free trial for AI-tailored follow-ups grounded in your résumé.)`;
+          copyBtn.disabled = false;
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Drafting...";
+        outEl.textContent = `Drafting zero-fabrication follow-up for ${item.company}...`;
+        try {
+          const data = await callAgent({
+            action: "followup",
+            company: item.company,
+            jobTitle: item.title,
+            stage: item.status
+          });
+          outEl.textContent = data.followupDraft || "";
+          copyBtn.disabled = false;
+        } catch (err) {
+          outEl.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Draft Follow-Up";
+        }
+      }
+
+      document.getElementById("followup-copy-btn").addEventListener("click", async () => {
+        const text = document.getElementById("followup-output").textContent || "";
+        await navigator.clipboard.writeText(text);
+        document.getElementById("followup-copy-btn").textContent = "Copied!";
+        setTimeout(() => { document.getElementById("followup-copy-btn").textContent = "Copy Follow-Up Draft"; }, 1800);
+      });
+
+      function appendChat(role, text) {
+        const log = document.getElementById("cc-chat-log");
+        const div = document.createElement("div");
+        div.className = "cc-msg " + (role === "user" ? "cc-msg-user" : "cc-msg-agent");
+        div.textContent = text;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      async function sendChat(q) {
+        const question = (q || document.getElementById("cc-chat-input").value || "").trim();
+        if (!question) return;
+        document.getElementById("cc-chat-input").value = "";
+        appendChat("user", question);
+
+        if (!session) {
+          appendChat("agent", "Preview Mode: Start your 3-day cardless free trial on the Intake page to chat with the embedded NVIDIA NIM agent using your uploaded résumé.");
+          return;
+        }
+
+        const sendBtn = document.getElementById("cc-chat-send");
+        sendBtn.disabled = true;
+        try {
+          const data = await callAgent({
+            action: "ask",
+            question,
+            matchedJobs: matchedJobs.slice(0, 5)
+          });
+          appendChat("agent", data.reply || "");
+        } catch (err) {
+          appendChat("agent", "Error: " + err.message);
+        } finally {
+          sendBtn.disabled = false;
+        }
+      }
+
+      document.getElementById("cc-chat-send").addEventListener("click", () => sendChat());
+      document.getElementById("cc-chat-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); sendChat(); }
+      });
+      document.querySelectorAll(".cc-quick-q").forEach((btn) => {
+        btn.addEventListener("click", () => sendChat(btn.dataset.q));
+      });
+
+      function renderSessionInfo() {
+        const el = document.getElementById("billing-session-info");
+        if (!session) {
+          el.innerHTML = '<div class="notice-box">No active trial session connected locally. Start a 3-day free trial or restore an existing session on the right.</div>';
+          return;
+        }
+        el.innerHTML = `
+          <div class="status-row"><div><div class="status-row-label">Order ID</div><div class="status-row-note">${session.orderId}</div></div></div>
+          <div class="status-row"><div><div class="status-row-label">Target Roles</div><div class="status-row-note">${(sessionMeta && sessionMeta.targetRoles) || "Loading..."}</div></div></div>
+          <div class="status-row"><div><div class="status-row-label">Payment Status</div><div class="status-row-note">${(sessionMeta && sessionMeta.paymentStatus) || "trial_no_card"}</div></div></div>
+        `;
+      }
+
+      document.getElementById("billing-clear-btn").addEventListener("click", () => {
+        localStorage.removeItem(SESSION_KEY);
+        window.location.reload();
+      });
+
+      document.getElementById("restore-btn").addEventListener("click", () => {
+        const orderId = document.getElementById("restore-order-id").value.trim();
+        const submittedAt = document.getElementById("restore-submitted-at").value.trim();
+        const sessionToken = document.getElementById("restore-token").value.trim();
+        if (!orderId || !submittedAt || !sessionToken) return;
+        saveSession({ orderId, submittedAt, sessionToken });
+        window.location.reload();
+      });
+
+      document.getElementById("scout-run-btn").addEventListener("click", runScout);
+      document.getElementById("cc-refresh-btn").addEventListener("click", runScout);
+
+      async function boot() {
+        session = loadSession();
+        loadTracker();
+        renderOutbound();
+
+        if (session) {
+          try {
+            sessionMeta = await callAgent({ action: "session" });
+          } catch (err) {
+            // If 401/404, keep sessionMeta null so paywall or error surfaces cleanly
+          }
+        }
+        renderSessionInfo();
+        updateTrialCountdown();
+        if (trialTimerInterval) clearInterval(trialTimerInterval);
+        trialTimerInterval = setInterval(updateTrialCountdown, 1000);
+        await runScout();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

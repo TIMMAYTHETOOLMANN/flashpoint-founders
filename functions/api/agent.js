@@ -216,6 +216,21 @@ export async function onRequestPost(context) {
       );
     }
 
+    if (action === "session") {
+      return Response.json({
+        ok: true,
+        orderId,
+        action: "session",
+        targetRoles: row.target_roles,
+        targetCompensation: row.target_compensation,
+        locationPreference: row.location_preference,
+        paymentStatus: row.payment_status,
+        fulfillmentStatus: row.fulfillment_status,
+        trialStartedAt: row.trial_started_at,
+        trialEndsAt: row.trial_ends_at
+      });
+    }
+
     const r2Obj = await env.PRIVATE_UPLOADS.get(row.r2_object_key);
     if (!r2Obj) {
       return jsonError("Uploaded résumé object not found.", 404);
@@ -296,6 +311,27 @@ export async function onRequestPost(context) {
         orderId,
         action: "ask",
         reply
+      });
+    }
+
+    if (action === "followup") {
+      const jobTitle = String(body.jobTitle || row.target_roles).trim().slice(0, 200);
+      const company = String(body.company || "Target Employer").trim().slice(0, 120);
+      const stage = String(body.stage || "applied").trim().slice(0, 60);
+      const followupDraft = await callNvidiaNim(
+        env.NVIDIA_API_KEY,
+        env.NVIDIA_MODEL,
+        FLASHPOINT_SYSTEM_CHARTER + "\n\nWrite a concise, polite, zero-fabrication follow-up email with a clear Subject line and body (under 140 words). Only reference qualifications present in the candidate's résumé.",
+        `Follow-up stage: ${stage}\nTarget Role: ${jobTitle}\nCompany: ${company}\n\nCandidate Résumé:\n${resumeExcerpt.slice(0, 3500)}`
+      );
+
+      return Response.json({
+        ok: true,
+        orderId,
+        action: "followup",
+        company,
+        jobTitle,
+        followupDraft
       });
     }
 

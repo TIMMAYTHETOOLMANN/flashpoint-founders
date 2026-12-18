@@ -222,6 +222,48 @@ test("embedded agent: intake issues sessionToken, rejects tampered tokens, scout
     assert.equal(askJson.ok, true);
     assert.ok(askJson.reply);
 
+    // Valid session action returns order metadata
+    const sessionRes = await agentPost({
+      request: new Request("https://example.pages.dev/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: intakeJson.orderId,
+          submittedAt: intakeJson.submittedAt,
+          sessionToken: intakeJson.sessionToken,
+          action: "session"
+        })
+      }),
+      env
+    });
+    assert.equal(sessionRes.status, 200);
+    const sessionJson = await sessionRes.json();
+    assert.equal(sessionJson.ok, true);
+    assert.equal(sessionJson.action, "session");
+    assert.equal(sessionJson.paymentStatus, "trial_no_card");
+
+    // Valid followup action returns draft
+    const followupRes = await agentPost({
+      request: new Request("https://example.pages.dev/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: intakeJson.orderId,
+          submittedAt: intakeJson.submittedAt,
+          sessionToken: intakeJson.sessionToken,
+          action: "followup",
+          company: "Anduril",
+          jobTitle: "Senior Automation Engineer",
+          stage: "Applied"
+        })
+      }),
+      env
+    });
+    assert.equal(followupRes.status, 200);
+    const followupJson = await followupRes.json();
+    assert.equal(followupJson.ok, true);
+    assert.ok(followupJson.followupDraft);
+
     // Expired 72-hour trial returns 402 and marks trial_expired
     env.DB.rows.get(intakeJson.orderId).trial_ends_at = new Date(Date.now() - 60_000).toISOString();
     const expiredRes = await agentPost({

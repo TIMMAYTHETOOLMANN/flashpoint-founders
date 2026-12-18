@@ -122,7 +122,10 @@
           <div class="card-kicker" style="margin-bottom:2px;">FLASHPOINT Embedded Agent &middot; Live Session</div>
           <h2 style="font-size:1.15rem; margin:0;">Scout &amp; Application Workspace</h2>
         </div>
-        <button id="agent-rescout-btn" type="button" class="btn btn-secondary btn-sm">Re-Run Scout</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="workspace.html" class="btn btn-primary btn-sm">Open Full Command Center &rarr;</a>
+          <button id="agent-rescout-btn" type="button" class="btn btn-secondary btn-sm">Re-Run Scout</button>
+        </div>
       </div>
       <div id="agent-status" class="notice-box" style="margin-bottom:14px;">Initializing embedded FLASHPOINT scout...</div>
       <div id="agent-brief" style="white-space:pre-wrap; font-size:0.9rem; color:var(--platinum); margin-bottom:16px;"></div>
@@ -287,6 +290,18 @@
         );
 
         if (payload.sessionToken) {
+          try {
+            localStorage.setItem("fp_trial_session", JSON.stringify({
+              orderId: payload.orderId,
+              sessionToken: payload.sessionToken,
+              submittedAt: payload.submittedAt
+            }));
+          } catch (_) {}
+          showFeedback(
+            "success",
+            "3-day free trial activated (Order ID: " + payload.orderId + "). Opening your FLASHPOINT Command Center..."
+          );
+          setTimeout(() => { window.location.href = "workspace.html"; }, 900);
           startEmbeddedAgent({
             orderId: payload.orderId,
             sessionToken: payload.sessionToken,
