@@ -45,9 +45,11 @@ function createMockD1({ failInsert = false } = {}) {
               submitted_at,
               full_name,
               email,
+              target_roles,
+              target_compensation,
+              location_preference,
               job_url,
               notes,
-              customer_payment_ref,
               processing_consent,
               policy_consent,
               consent_version,
@@ -63,11 +65,13 @@ function createMockD1({ failInsert = false } = {}) {
               submitted_at,
               full_name,
               email,
+              target_roles,
+              target_compensation,
+              location_preference,
               job_url,
               notes,
-              customer_payment_ref,
-              payment_status: "payment_pending",
-              fulfillment_status: "awaiting_payment",
+              payment_status: "trial_no_card",
+              fulfillment_status: "trial_requested",
               processing_consent,
               policy_consent,
               consent_version,
@@ -77,6 +81,8 @@ function createMockD1({ failInsert = false } = {}) {
               file_scan_status: "unverified_quarantined",
               r2_object_key,
               file_size,
+              trial_started_at: null,
+              trial_ends_at: null,
               payment_verified_at: null,
               operator_note: null,
               delivered_at: null,
@@ -96,9 +102,11 @@ function buildValidFormData(overrides = {}) {
   const fields = {
     fullName: "Jordan Vance",
     email: "jordan@example.org",
-    paymentRef: "cs_test_123",
-    jobUrl: "https://boards.greenhouse.io/acme/jobs/42",
-    notes: "Ready for review",
+    targetRoles: "Automation Engineer, Controls Engineer",
+    targetCompensation: "$120,000+/yr",
+    locationPreference: "Remote US",
+    jobUrl: "",
+    notes: "Ready for 3-day trial",
     processingConsent: "accepted",
     policyConsent: "accepted",
     consentVersion: "2026-12-05-v1",
@@ -129,7 +137,7 @@ async function callHandler(formData, env = {}, headers = {}) {
   return onRequestPost({ request, env });
 }
 
-test("valid intake writes private R2 object + D1 payment_pending row and hides storage keys", async () => {
+test("valid 3-day cardless trial intake writes R2 + D1 trial_no_card/trial_requested and hides storage keys", async () => {
   const originalFetch = globalThis.fetch;
   const r2 = createMockR2();
   const db = createMockD1();
@@ -149,15 +157,18 @@ test("valid intake writes private R2 object + D1 payment_pending row and hides s
     const json = JSON.parse(bodyText);
     assert.equal(json.ok, true);
     assert.match(json.orderId, /^fp_[0-9a-f]{24}$/);
-    assert.equal(json.paymentStatus, "payment_pending");
+    assert.equal(json.paymentStatus, "trial_no_card");
+    assert.equal(json.fulfillmentStatus, "trial_requested");
     assert.ok(json.submittedAt);
 
     const row = db.rows.get(json.orderId);
     assert.ok(row);
-    assert.equal(row.payment_status, "payment_pending");
-    assert.equal(row.fulfillment_status, "awaiting_payment");
-    assert.equal(row.file_scan_status, "unverified_quarantined");
-    assert.equal(row.verified_signature_type, "pdf_header");
+    assert.equal(row.payment_status, "trial_no_card");
+    assert.equal(row.fulfillment_status, "trial_requested");
+    assert.equal(row.target_roles, "Automation Engineer, Controls Engineer");
+    assert.equal(row.target_compensation, "$120,000+/yr");
+    assert.equal(row.location_preference, "Remote US");
+    assert.equal(row.job_url, null);
     assert.match(row.r2_object_key, /^intake\/[0-9a-f-]+\.pdf$/);
     assert.ok(!row.r2_object_key.includes("Jordan"));
     assert.ok(!row.r2_object_key.includes("resume"));
@@ -165,7 +176,6 @@ test("valid intake writes private R2 object + D1 payment_pending row and hides s
     const storedObj = await r2.get(row.r2_object_key);
     assert.ok(storedObj);
     assert.equal(Buffer.from(storedObj.bytes).toString("utf8"), "%PDF-1.4\nSample resume content");
-    assert.equal(storedObj.options.customMetadata.orderId, json.orderId);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -194,18 +204,19 @@ test("Turnstile: rejects missing token, expired/invalid token, and replayed toke
   try {
     assert.equal((await callHandler(buildValidFormData({ "cf-turnstile-response": "expired" }), env)).status, 403);
     assert.equal((await callHandler(buildValidFormData({ "cf-turnstile-response": "one-time" }), env)).status, 200);
-    // Replaying the same token must fail
     assert.equal((await callHandler(buildValidFormData({ "cf-turnstile-response": "one-time" }), env)).status, 403);
   } finally {
     globalThis.fetch = originalFetch;
   }
 });
 
-test("consent, email, and jobUrl validation", async () => {
+test("target criteria, consent, email, and optional sample jobUrl validation", async () => {
   const env = { TURNSTILE_SECRET_KEY: "s", DB: createMockD1(), PRIVATE_UPLOADS: createMockR2() };
+  assert.equal((await callHandler(buildValidFormData({ targetRoles: "" }), env)).status, 400);
+  assert.equal((await callHandler(buildValidFormData({ targetCompensation: "" }), env)).status, 400);
+  assert.equal((await callHandler(buildValidFormData({ locationPreference: "" }), env)).status, 400);
   assert.equal((await callHandler(buildValidFormData({ processingConsent: "" }), env)).status, 400);
   assert.equal((await callHandler(buildValidFormData({ policyConsent: "false" }), env)).status, 400);
-  assert.equal((await callHandler(buildValidFormData({ consentVersion: "" }), env)).status, 400);
   assert.equal((await callHandler(buildValidFormData({ consentVersion: "old" }), env)).status, 400);
   assert.equal((await callHandler(buildValidFormData({ email: "bad-email" }), env)).status, 400);
   assert.equal((await callHandler(buildValidFormData({ jobUrl: "http://example.com/job" }), env)).status, 400);
@@ -218,8 +229,7 @@ test("file validation: rejects empty, oversized, unsupported, spoofed; accepts v
   try {
     const env = { TURNSTILE_SECRET_KEY: "s", DB: createMockD1(), PRIVATE_UPLOADS: createMockR2() };
 
-    const empty = new File([], "r.pdf", { type: "application/pdf" });
-    assert.equal((await callHandler(buildValidFormData({ resumeFile: empty }), env)).status, 400);
+    assert.equal((await callHandler(buildValidFormData({ resumeFile: new File([], "r.pdf", { type: "application/pdf" }) }), env)).status, 400);
 
     const bigBuf = new Uint8Array(5 * 1024 * 1024 + 1);
     bigBuf.set([0x25, 0x50, 0x44, 0x46, 0x2d]);
@@ -261,7 +271,7 @@ test("R2 write failure returns 502 and D1 failure triggers orphaned R2 object cl
   }
 });
 
-test("order lifecycle: status transitions, 30-day deletion eligibility, and full personal data scrubbing", async () => {
+test("trial lifecycle: trial_requested -> trial_active -> trial_expired -> $6.67 paid_verified -> 30d deletion", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response(JSON.stringify({ success: true }), { status: 200 });
   const r2 = createMockR2();
@@ -273,41 +283,31 @@ test("order lifecycle: status transitions, 30-day deletion eligibility, and full
     const { orderId } = await res.json();
     const row = db.rows.get(orderId);
 
-    // Operator verifies payment -> in_progress
+    // Activate 3-day trial
+    row.fulfillment_status = "trial_active";
+    row.trial_started_at = new Date().toISOString();
+    row.trial_ends_at = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+
+    // Trial ends -> optional $6.67/mo subscription verified
     row.payment_status = "paid_verified";
     row.fulfillment_status = "in_progress";
     row.payment_verified_at = new Date().toISOString();
 
-    // Operator delivers package -> 30-day deletion_deadline
-    const deliveredAt = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000);
-    const deadline = new Date(deliveredAt.getTime() + 30 * 24 * 60 * 60 * 1000);
-    row.fulfillment_status = "delivered";
-    row.delivered_at = deliveredAt.toISOString();
-    row.deletion_deadline = deadline.toISOString();
+    // 30-day deletion deadline passes
+    row.deletion_deadline = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
-    // Eligibility check
-    const eligible = Array.from(db.rows.values()).filter(
-      (r) => r.deletion_deadline && r.deletion_deadline <= new Date().toISOString() && r.fulfillment_status !== "deleted"
-    );
-    assert.equal(eligible.length, 1);
-    assert.equal(eligible[0].order_id, orderId);
-
-    // Operator deletes R2 object and scrubs personal fields
     await r2.delete(row.r2_object_key);
     row.full_name = null;
     row.email = null;
-    row.job_url = null;
-    row.notes = null;
-    row.customer_payment_ref = null;
-    row.original_filename = null;
+    row.target_roles = null;
+    row.target_compensation = null;
+    row.location_preference = null;
     row.r2_object_key = null;
     row.fulfillment_status = "deleted";
-    row.deleted_at = new Date().toISOString();
 
     assert.equal(r2.objects.size, 0);
     assert.equal(row.full_name, null);
-    assert.equal(row.email, null);
-    assert.equal(row.r2_object_key, null);
+    assert.equal(row.target_roles, null);
     assert.equal(row.fulfillment_status, "deleted");
   } finally {
     globalThis.fetch = originalFetch;

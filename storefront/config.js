@@ -24,9 +24,10 @@
   const rawConfig = {
     brandName: "FLASHPOINT",
     edition: "Founder's Edition",
-    priceDisplay: "$5",
-    priceUnit: "per application package",
-    // Set to your live Stripe Payment Link (https://buy.stripe.com/...) only when ready for live launch
+    trialDays: 3,
+    priceDisplay: "$6.67",
+    priceUnit: "per month after 3-day free trial",
+    // Set to your live Stripe Payment Link (https://buy.stripe.com/...) for post-trial continuation
     stripePaymentLink: "",
     // Native Cloudflare Pages Function endpoint
     intakeEndpoint: "/api/intake",
@@ -39,6 +40,7 @@
   window.FLASHPOINT_CONFIG = {
     brandName: rawConfig.brandName,
     edition: rawConfig.edition,
+    trialDays: rawConfig.trialDays,
     priceDisplay: rawConfig.priceDisplay,
     priceUnit: rawConfig.priceUnit,
     stripePaymentLink: safeHttpsUrl(rawConfig.stripePaymentLink),

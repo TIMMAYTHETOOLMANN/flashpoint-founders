@@ -1,5 +1,5 @@
 // Cloudflare Pages Function for POST /api/intake
-// Native storage: Turnstile verification -> private R2 upload -> D1 order record.
+// Native storage: Turnstile verification -> private R2 upload -> D1 trial/order record.
 // Note: File signature checks are format screening only, not antivirus/malware scanning.
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -20,7 +20,9 @@ const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/sit
 const MAX_LENGTHS = {
   fullName: 120,
   email: 254,
-  paymentRef: 120,
+  targetRoles: 240,
+  targetCompensation: 120,
+  locationPreference: 120,
   jobUrl: 2048,
   notes: 2000,
   consentVersion: 40,
@@ -125,7 +127,9 @@ export async function onRequestPost(context) {
 
     const fullName = String(formData.get("fullName") || "").trim();
     const email = String(formData.get("email") || "").trim();
-    const paymentRef = String(formData.get("paymentRef") || "").trim();
+    const targetRoles = String(formData.get("targetRoles") || "").trim();
+    const targetCompensation = String(formData.get("targetCompensation") || "").trim();
+    const locationPreference = String(formData.get("locationPreference") || "").trim();
     const jobUrl = String(formData.get("jobUrl") || "").trim();
     const notes = String(formData.get("notes") || "").trim();
     const processingConsent = String(formData.get("processingConsent") || "").trim();
@@ -136,14 +140,16 @@ export async function onRequestPost(context) {
     ).trim();
     const resumeFile = formData.get("resumeFile");
 
-    if (!fullName || !email || !jobUrl || !(resumeFile instanceof File)) {
+    if (!fullName || !email || !targetRoles || !targetCompensation || !locationPreference || !(resumeFile instanceof File)) {
       return jsonError("Missing required fields.", 400);
     }
 
     if (
       fullName.length > MAX_LENGTHS.fullName ||
       email.length > MAX_LENGTHS.email ||
-      paymentRef.length > MAX_LENGTHS.paymentRef ||
+      targetRoles.length > MAX_LENGTHS.targetRoles ||
+      targetCompensation.length > MAX_LENGTHS.targetCompensation ||
+      locationPreference.length > MAX_LENGTHS.locationPreference ||
       jobUrl.length > MAX_LENGTHS.jobUrl ||
       notes.length > MAX_LENGTHS.notes ||
       consentVersion.length > MAX_LENGTHS.consentVersion ||
@@ -168,14 +174,18 @@ export async function onRequestPost(context) {
       return jsonError("Missing Turnstile verification token.", 400);
     }
 
-    let parsedUrl;
-    try {
-      parsedUrl = new URL(jobUrl);
-    } catch (_) {
-      return jsonError("Invalid job URL.", 400);
-    }
-    if (parsedUrl.protocol !== "https:") {
-      return jsonError("Job URL must use HTTPS.", 400);
+    let normalizedJobUrl = null;
+    if (jobUrl) {
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(jobUrl);
+      } catch (_) {
+        return jsonError("Invalid sample job URL.", 400);
+      }
+      if (parsedUrl.protocol !== "https:") {
+        return jsonError("Sample job URL must use HTTPS.", 400);
+      }
+      normalizedJobUrl = parsedUrl.href;
     }
 
     const lowerName = resumeFile.name.toLowerCase();
@@ -236,12 +246,13 @@ export async function onRequestPost(context) {
       await env.DB.prepare(
         `INSERT INTO orders (
           order_id, created_at, submitted_at,
-          full_name, email, job_url, notes, customer_payment_ref,
+          full_name, email, target_roles, target_compensation, location_preference,
+          job_url, notes,
           payment_status, fulfillment_status,
           processing_consent, policy_consent, consent_version,
           original_filename, file_extension, verified_signature_type,
           file_scan_status, r2_object_key, file_size
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'payment_pending', 'awaiting_payment', ?, ?, ?, ?, ?, ?, 'unverified_quarantined', ?, ?)`
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'trial_no_card', 'trial_requested', ?, ?, ?, ?, ?, ?, 'unverified_quarantined', ?, ?)`
       )
         .bind(
           orderId,
@@ -249,9 +260,11 @@ export async function onRequestPost(context) {
           nowIso,
           fullName,
           email,
-          parsedUrl.href,
+          targetRoles,
+          targetCompensation,
+          locationPreference,
+          normalizedJobUrl,
           notes || null,
-          paymentRef || null,
           processingConsent,
           policyConsent,
           consentVersion,
@@ -267,13 +280,14 @@ export async function onRequestPost(context) {
       try {
         await env.PRIVATE_UPLOADS.delete(r2ObjectKey);
       } catch (_) {}
-      return jsonError("Unable to record intake order.", 500);
+      return jsonError("Unable to record trial intake.", 500);
     }
 
     return Response.json({
       ok: true,
       orderId,
-      paymentStatus: "payment_pending",
+      paymentStatus: "trial_no_card",
+      fulfillmentStatus: "trial_requested",
       submittedAt: nowIso
     });
   } catch (_) {

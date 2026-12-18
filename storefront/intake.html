@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Customer Intake — FLASHPOINT Founder's Edition</title>
+  <title>Start 3-Day Free Trial — FLASHPOINT Founder's Edition</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -21,17 +21,16 @@
   </header>
 
   <main class="container page-shell">
-    <div class="eyebrow">Post-Checkout Intake</div>
-    <h1 style="font-size: clamp(1.6rem, 3vw, 2.1rem); margin-bottom: 10px;">Submit Your Application Materials</h1>
+    <div class="eyebrow">3-Day Free Trial &middot; No Card Required</div>
+    <h1 style="font-size: clamp(1.6rem, 3vw, 2.1rem); margin-bottom: 10px;">Set Your Job Targets &amp; Start Your Trial</h1>
     <p style="color: var(--silver); margin-bottom: 18px; max-width: 62ch;">
-      After completing your $5 Stripe checkout, provide your target job posting and existing r&eacute;sum&eacute; below.
-      Submissions are stored privately in Cloudflare R2 and D1; r&eacute;sum&eacute; files are never placed in URL parameters or browser local storage.
+      Tell FLASHPOINT what roles and pay you want, upload your baseline r&eacute;sum&eacute;, and get 3 days of scouted
+      opportunities and staged application materials—with no credit card required. Continuing afterward is $6.67/month.
     </p>
 
     <div class="notice-box" style="margin-bottom: 22px;">
-      <strong>Manual Payment Verification:</strong> Submitting this form does not automatically confirm payment.
-      Your order enters <code>payment_pending</code> status and is accepted for fulfillment only after we manually
-      locate and verify your $5 payment in Stripe.
+      <strong>No Card Required:</strong> Submitting this form starts a cardless 3-day trial request
+      (<code>trial_no_card</code> / <code>trial_requested</code>). You will never be auto-charged.
     </div>
 
     <div id="endpoint-warning" class="notice-box warn" style="display:none; margin-bottom: 20px;" role="status">
@@ -56,18 +55,27 @@
       <div class="form-group">
         <label for="email">Delivery Email</label>
         <input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" />
-        <div class="form-hint">Use the same email address entered at Stripe checkout so we can match your payment.</div>
+        <div class="form-hint">Where we send your scouted jobs, staged materials, and approval updates.</div>
       </div>
 
       <div class="form-group">
-        <label for="payment-ref">Customer-Provided Payment Reference (optional)</label>
-        <input id="payment-ref" name="paymentRef" type="text" maxlength="120" placeholder="Stripe receipt number or checkout email note" />
-        <div class="form-hint">Used only to help match your intake to your Stripe transaction; not proof of payment.</div>
+        <label for="target-roles">Target Role(s) / Job Titles</label>
+        <input id="target-roles" name="targetRoles" type="text" required maxlength="240" placeholder="e.g. Automation Engineer, Controls Engineer, AI Platform Engineer" />
       </div>
 
       <div class="form-group">
-        <label for="job-url">Target Job Posting URL (HTTPS)</label>
-        <input id="job-url" name="jobUrl" type="url" required maxlength="2048" placeholder="https://boards.greenhouse.io/company/jobs/12345" />
+        <label for="target-comp">Target Pay / Compensation</label>
+        <input id="target-comp" name="targetCompensation" type="text" required maxlength="120" placeholder="e.g. $115,000+/yr or $55+/hr" />
+      </div>
+
+      <div class="form-group">
+        <label for="location-pref">Location / Remote Preference</label>
+        <input id="location-pref" name="locationPreference" type="text" required maxlength="120" placeholder="e.g. Remote US, or Hybrid in Portland, OR" />
+      </div>
+
+      <div class="form-group">
+        <label for="job-url">Sample Target Job Posting URL (optional, HTTPS)</label>
+        <input id="job-url" name="jobUrl" type="url" maxlength="2048" placeholder="https://boards.greenhouse.io/company/jobs/12345" />
       </div>
 
       <div class="form-group">
@@ -78,14 +86,14 @@
 
       <div class="form-group">
         <label for="notes">Additional Context (optional)</label>
-        <textarea id="notes" name="notes" rows="3" maxlength="2000" placeholder="Work authorization status, preferred location, or specific projects to emphasize..."></textarea>
+        <textarea id="notes" name="notes" rows="3" maxlength="2000" placeholder="Work authorization status, companies to prioritize or exclude, or key projects..."></textarea>
       </div>
 
       <label class="checkbox-row">
         <input id="consent-check" name="processingConsent" value="accepted" type="checkbox" required />
         <span>
-          I authorize FLASHPOINT to process my submitted r&eacute;sum&eacute; and target job posting to prepare one
-          human-reviewed application package, and I acknowledge there is no guarantee of employment or automated submission.
+          I authorize FLASHPOINT to process my submitted r&eacute;sum&eacute; and target criteria for my 3-day free trial,
+          and I acknowledge there is no guarantee of employment or submission without my approval.
         </span>
       </label>
 
@@ -100,7 +108,7 @@
       <div id="turnstile-container" style="margin: 16px 0;"></div>
 
       <button id="submit-btn" type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
-        Submit Intake Materials
+        Start 3-Day Free Trial
       </button>
 
       <div id="intake-feedback" class="notice-box" style="display:none; margin-top: 16px;" role="status" aria-live="polite"></div>
@@ -168,6 +176,9 @@
 
       const fullName = document.getElementById("full-name").value.trim();
       const email = document.getElementById("email").value.trim();
+      const targetRoles = document.getElementById("target-roles").value.trim();
+      const targetComp = document.getElementById("target-comp").value.trim();
+      const locationPref = document.getElementById("location-pref").value.trim();
       const jobUrlRaw = document.getElementById("job-url").value.trim();
       const fileInput = document.getElementById("resume-file");
       const file = fileInput.files && fileInput.files[0];
@@ -176,7 +187,7 @@
       const turnstileField = form.querySelector('[name="cf-turnstile-response"]');
       const turnstileToken = turnstileField ? turnstileField.value.trim() : "";
 
-      if (!fullName || !email || !jobUrlRaw || !file || !consentOk || !policyOk) {
+      if (!fullName || !email || !targetRoles || !targetComp || !locationPref || !file || !consentOk || !policyOk) {
         showFeedback("error", "Please complete all required fields, attach your résumé, and confirm both consent checkboxes.");
         return;
       }
@@ -186,15 +197,17 @@
         return;
       }
 
-      try {
-        const parsedJobUrl = new URL(jobUrlRaw);
-        if (parsedJobUrl.protocol !== "https:") {
-          showFeedback("error", "Target job posting URL must start with https://.");
+      if (jobUrlRaw) {
+        try {
+          const parsedJobUrl = new URL(jobUrlRaw);
+          if (parsedJobUrl.protocol !== "https:") {
+            showFeedback("error", "Sample job posting URL must start with https://.");
+            return;
+          }
+        } catch (_) {
+          showFeedback("error", "Please enter a valid sample job posting URL.");
           return;
         }
-      } catch (_) {
-        showFeedback("error", "Please enter a valid target job posting URL.");
-        return;
       }
 
       const lowerName = file.name.toLowerCase();
@@ -239,8 +252,8 @@
         }
         showFeedback(
           "success",
-          "Intake received (Order ID: " + payload.orderId + ", status: " + payload.paymentStatus + "). " +
-          "Your order will enter fulfillment only after we manually verify your $5 Stripe payment."
+          "3-day free trial request received (Order ID: " + payload.orderId + ", status: " + payload.fulfillmentStatus + "). " +
+          "No card was charged. Watch your delivery email for matched roles and staged materials."
         );
       } catch (err) {
         if (window.turnstile && typeof window.turnstile.reset === "function") {
@@ -249,7 +262,7 @@
         showFeedback("error", "Submission failed (" + err.message + "). Please try again or contact support.");
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Intake Materials";
+        submitBtn.textContent = "Start 3-Day Free Trial";
       }
     });
   </script>
