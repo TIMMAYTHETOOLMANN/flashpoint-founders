@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72" fill="none">
+  <defs>
+    <linearGradient id="fpGold" x1="8" y1="4" x2="56" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7E5AE" />
+      <stop offset="45%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#9A7622" />
+    </linearGradient>
+  </defs>
+  <!-- Shield silhouette with sharp diagonal lightning-F cutout -->
+  <path
+    fill="url(#fpGold)"
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M10 6H54V36C54 50.5 43.2 61.8 32 67C20.8 61.8 10 50.5 10 36V6ZM36.5 13L21 38H31L22.5 59L43 32.5H32.5L42 19H50V13H36.5Z"
+  />
+</svg>
