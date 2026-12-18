@@ -24,26 +24,28 @@
   const rawConfig = {
     brandName: "FLASHPOINT",
     edition: "Founder's Edition",
-    priceDisplay: "$5",
-    priceUnit: "per application package",
-    // Set to your live Stripe Payment Link (https://buy.stripe.com/...) before launch
-    stripePaymentLink: "",
-    // Set to your Cloudflare Pages Function (e.g. "/api/intake") or HTTPS intake endpoint
-    intakeEndpoint: "",
-    // Optional: vetted HTTPS external form URL (e.g. Google Form)
-    externalIntakeUrl: "",
-    // Set to your real support email address before launch
+    trialDays: 3,
+    priceDisplay: "$6.67",
+    priceUnit: "per month after 3-day free trial",
+    // Set to your live Stripe Payment Link (https://buy.stripe.com/...) for post-trial continuation
+    stripePaymentLink: "https://buy.stripe.com/4gM5kDgoLbkqfEj64b5J600",
+    // Native Cloudflare Pages Function endpoint
+    intakeEndpoint: "/api/intake",
+    // Public Cloudflare Turnstile Site Key (never put TURNSTILE_SECRET_KEY here)
+    turnstileSiteKey: "0x4AAAAAAGieKU6AAlLwJGT5",
+    // Set to your real monitored support email address before launch
     supportEmail: ""
   };
 
   window.FLASHPOINT_CONFIG = {
     brandName: rawConfig.brandName,
     edition: rawConfig.edition,
+    trialDays: rawConfig.trialDays,
     priceDisplay: rawConfig.priceDisplay,
     priceUnit: rawConfig.priceUnit,
     stripePaymentLink: safeHttpsUrl(rawConfig.stripePaymentLink),
     intakeEndpoint: safeRelativeOrHttps(rawConfig.intakeEndpoint),
-    externalIntakeUrl: safeHttpsUrl(rawConfig.externalIntakeUrl),
+    turnstileSiteKey: rawConfig.turnstileSiteKey.trim(),
     supportEmail: rawConfig.supportEmail.trim()
   };
 })();
