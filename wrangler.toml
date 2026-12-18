@@ -34,7 +34,7 @@ bucket_name = "flashpoint-intake-staging"
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "flashpoint-orders-prod"
-database_id = "REPLACE_WITH_PROD_D1_DATABASE_ID"
+database_id = "cccf7213-e5c7-4540-afa3-75641c78c655"
 migrations_dir = "migrations"
 
 [[env.production.r2_buckets]]
