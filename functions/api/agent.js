@@ -169,7 +169,8 @@ export async function onRequestPost(context) {
 
     const row = await env.DB.prepare(
       `SELECT order_id, target_roles, target_compensation, location_preference,
-              job_url, r2_object_key, file_extension, fulfillment_status
+              job_url, r2_object_key, file_extension, payment_status, fulfillment_status,
+              trial_started_at, trial_ends_at
        FROM orders WHERE order_id = ?`
     )
       .bind(orderId)
@@ -177,6 +178,29 @@ export async function onRequestPost(context) {
 
     if (!row || row.fulfillment_status === "deleted" || !row.r2_object_key) {
       return jsonError("Order not found or files have been deleted.", 404);
+    }
+
+    // Enforce 72-hour cardless trial cutoff unless paid_verified
+    if (
+      row.payment_status !== "paid_verified" &&
+      row.trial_ends_at &&
+      Date.now() > Date.parse(row.trial_ends_at)
+    ) {
+      if (row.fulfillment_status !== "trial_expired") {
+        await env.DB.prepare(
+          `UPDATE orders SET fulfillment_status = 'trial_expired', deletion_deadline = ? WHERE order_id = ?`
+        )
+          .bind(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), orderId)
+          .run();
+      }
+      return Response.json(
+        {
+          ok: false,
+          trialExpired: true,
+          error: "Your 72-hour free trial has ended. Subscribe for $6.67/month to restore FLASHPOINT access."
+        },
+        { status: 402 }
+      );
     }
 
     const r2Obj = await env.PRIVATE_UPLOADS.get(row.r2_object_key);

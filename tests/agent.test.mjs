@@ -47,7 +47,8 @@ function createInMemoryEnv() {
               original_filename, file_extension, verified_signature_type,
               r2_object_key, file_size,
               trial_started_at: null,
-              trial_ends_at: null
+              trial_ends_at: null,
+              deletion_deadline: null
             });
           } else if (sql.includes("UPDATE orders SET fulfillment_status = 'trial_active'")) {
             const [startedAt, endsAt, orderId] = this.args;
@@ -56,6 +57,13 @@ function createInMemoryEnv() {
               row.fulfillment_status = "trial_active";
               row.trial_started_at = startedAt;
               row.trial_ends_at = endsAt;
+            }
+          } else if (sql.includes("UPDATE orders SET fulfillment_status = 'trial_expired'")) {
+            const [deadline, orderId] = this.args;
+            const row = dbRows.get(orderId);
+            if (row) {
+              row.fulfillment_status = "trial_expired";
+              row.deletion_deadline = deadline;
             }
           }
           return { success: true };
@@ -193,6 +201,24 @@ test("embedded agent: intake issues sessionToken, rejects tampered tokens, scout
     assert.equal(tailorRes.status, 200);
     const tailorJson = await tailorRes.json();
     assert.match(tailorJson.tailoredPackage, /Tailored Summary/);
+
+    // Expired 72-hour trial returns 402 and marks trial_expired
+    env.DB.rows.get(intakeJson.orderId).trial_ends_at = new Date(Date.now() - 60_000).toISOString();
+    const expiredRes = await agentPost({
+      request: new Request("https://example.pages.dev/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: intakeJson.orderId,
+          submittedAt: intakeJson.submittedAt,
+          sessionToken: intakeJson.sessionToken,
+          action: "scout"
+        })
+      }),
+      env
+    });
+    assert.equal(expiredRes.status, 402);
+    assert.equal(env.DB.rows.get(intakeJson.orderId).fulfillment_status, "trial_expired");
 
     // Missing NVIDIA_API_KEY returns 503
     const noKeyRes = await agentPost({
