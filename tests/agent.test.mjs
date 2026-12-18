@@ -264,6 +264,30 @@ test("embedded agent: intake issues sessionToken, rejects tampered tokens, scout
     assert.equal(followupJson.ok, true);
     assert.ok(followupJson.followupDraft);
 
+    // Executive status report generation
+    const reportRes = await agentPost({
+      request: new Request("https://example.pages.dev/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: intakeJson.orderId,
+          submittedAt: intakeJson.submittedAt,
+          sessionToken: intakeJson.sessionToken,
+          action: "report",
+          trackerItems: [
+            { company: "Anduril Industries", title: "Senior Automation Engineer", status: "Applied", updatedAt: new Date().toISOString() }
+          ],
+          matchedJobs: scoutJson.matchedJobs
+        })
+      }),
+      env
+    });
+    assert.equal(reportRes.status, 200);
+    const reportJson = await reportRes.json();
+    assert.equal(reportJson.ok, true);
+    assert.equal(reportJson.action, "report");
+    assert.ok(reportJson.reportBrief);
+
     // Expired 72-hour trial returns 402 and marks trial_expired
     env.DB.rows.get(intakeJson.orderId).trial_ends_at = new Date(Date.now() - 60_000).toISOString();
     const expiredRes = await agentPost({

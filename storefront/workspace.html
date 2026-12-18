@@ -70,6 +70,157 @@
       min-height: 100vh;
       position: relative;
       z-index: 1;
+      transition: grid-template-columns 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.sidebar-collapsed .cc-shell {
+      grid-template-columns: 72px 1fr;
+    }
+    body.sidebar-collapsed .cc-brand-text,
+    body.sidebar-collapsed .cc-trial-card,
+    body.sidebar-collapsed .cc-metrics-grid,
+    body.sidebar-collapsed .cc-nav-label,
+    body.sidebar-collapsed .cc-sidebar-footer,
+    body.sidebar-collapsed .fp-gold-divider {
+      display: none;
+    }
+    body.sidebar-collapsed .cc-brand-box {
+      padding: 4px 0 12px;
+      justify-content: center;
+    }
+    body.sidebar-collapsed .cc-power-btn {
+      display: none;
+    }
+    body.sidebar-collapsed .cc-nav-btn {
+      justify-content: center;
+      padding: 10px 0;
+    }
+    .cc-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .cc-kpi-card {
+      background: linear-gradient(160deg, rgba(24, 29, 36, 0.94), rgba(13, 16, 20, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 10px;
+      padding: 11px 12px;
+      box-shadow: inset 0 1px 0 rgba(244, 223, 157, 0.06);
+    }
+    .cc-kpi-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--silver-muted);
+      font-weight: 600;
+    }
+    .cc-kpi-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--platinum);
+      margin-top: 3px;
+    }
+    .cc-fkpi-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .cc-cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .cc-cat-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--silver);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cc-cat-pill.active,
+    .cc-cat-pill:hover {
+      background: rgba(212, 175, 55, 0.16);
+      border-color: rgba(212, 175, 55, 0.45);
+      color: var(--gold-bright);
+    }
+    #sonar-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 55;
+      opacity: 0;
+      transition: opacity 0.34s ease;
+      background: radial-gradient(ellipse at center, rgba(10, 22, 30, 0.62) 0%, rgba(4, 6, 10, 0.82) 100%);
+      backdrop-filter: blur(2px) saturate(0.85);
+    }
+    #sonar-overlay.active { opacity: 1; }
+    #sonar-overlay::before,
+    #sonar-overlay::after {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background: conic-gradient(from 0deg,
+        rgba(190, 230, 255, 0.00) 0deg,
+        rgba(190, 230, 255, 0.00) 296deg,
+        rgba(190, 230, 255, 0.07) 334deg,
+        rgba(220, 242, 255, 0.19) 356deg,
+        rgba(255, 255, 255, 0.40) 359.5deg,
+        rgba(255, 255, 255, 0.00) 360deg);
+      border-radius: 50%;
+      animation: sonarSpin 2.05s linear infinite;
+    }
+    #sonar-overlay::after {
+      inset: 6%;
+      animation-duration: 3.1s;
+      opacity: 0.5;
+    }
+    @keyframes sonarSpin { to { transform: rotate(360deg); } }
+    #sonar-overlay .sonar-ping {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 40vmax;
+      height: 40vmax;
+      border-radius: 50%;
+      border: 1px solid rgba(200, 232, 255, 0.38);
+      animation: sonarPing 2.6s ease-out infinite;
+    }
+    #sonar-overlay .sonar-ping:nth-child(2) { animation-delay: 0.87s; }
+    #sonar-overlay .sonar-ping:nth-child(3) { animation-delay: 1.74s; }
+    @keyframes sonarPing {
+      0% { transform: scale(0.12); opacity: 0.85; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+    #sonar-overlay .sonar-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(180, 220, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(180, 220, 255, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    #sonar-overlay .sonar-sweep-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(212, 175, 55, 0.35), transparent);
+    }
+    @media (max-width: 1120px) {
+      .cc-kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .cc-fkpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .cc-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cc-fkpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .cc-sidebar {
       background: linear-gradient(180deg, #161b21 0%, #0d1014 52%, #080a0d 100%);
@@ -394,6 +545,13 @@
     </svg>
   </div>
   <canvas id="fp-sparkle-canvas" aria-hidden="true"></canvas>
+  <div id="sonar-overlay" aria-hidden="true">
+    <div class="sonar-grid"></div>
+    <div class="sonar-ping"></div>
+    <div class="sonar-ping"></div>
+    <div class="sonar-ping"></div>
+    <div class="sonar-sweep-line"></div>
+  </div>
   <div class="cc-shell">
     <aside id="cc-sidebar" class="cc-sidebar" aria-label="FLASHPOINT Command Center navigation">
       <div class="cc-brand-box">
@@ -404,10 +562,13 @@
           </svg>
         </button>
         <img src="assets/flashpoint-mark.svg" alt="FLASHPOINT Shield Crest" />
-        <div>
+        <div class="cc-brand-text">
           <div class="cc-brand-title">FLASHPOINT</div>
           <div class="cc-brand-sub">Transition to Target Role</div>
         </div>
+        <button type="button" id="cc-sidebar-collapse-btn" class="cc-icon-btn" title="Collapse / Expand Sidebar" aria-label="Toggle sidebar width" style="margin-left:auto; padding:4px 6px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
       </div>
       <div class="fp-gold-divider" aria-hidden="true"><span class="fp-gold-divider-bar"></span></div>
 
@@ -433,29 +594,33 @@
       </div>
 
       <nav class="cc-nav" role="tablist" aria-label="Workspace views">
-        <button type="button" class="cc-nav-btn" data-tab="onboard" role="tab" aria-selected="false">
+        <button type="button" class="cc-nav-btn" data-tab="onboard" role="tab" aria-selected="false" title="Onboard & Launch">
           <span class="cc-nav-num">00</span>
-          <span>Onboard &amp; Launch</span>
+          <span class="cc-nav-label">Onboard &amp; Launch</span>
         </button>
-        <button type="button" class="cc-nav-btn active" data-tab="scout" role="tab" aria-selected="true">
+        <button type="button" class="cc-nav-btn active" data-tab="scout" role="tab" aria-selected="true" title="Scout & Opportunities">
           <span class="cc-nav-num">01</span>
-          <span>Scout &amp; Opportunities</span>
+          <span class="cc-nav-label">Scout &amp; Opportunities</span>
         </button>
-        <button type="button" class="cc-nav-btn" data-tab="audit" role="tab" aria-selected="false">
+        <button type="button" class="cc-nav-btn" data-tab="audit" role="tab" aria-selected="false" title="Pre-Submit Audit">
           <span class="cc-nav-num">02</span>
-          <span>Pre-Submit Audit</span>
+          <span class="cc-nav-label">Pre-Submit Audit</span>
         </button>
-        <button type="button" class="cc-nav-btn" data-tab="outbound" role="tab" aria-selected="false">
+        <button type="button" class="cc-nav-btn" data-tab="outbound" role="tab" aria-selected="false" title="Outbound & Follow-Up">
           <span class="cc-nav-num">03</span>
-          <span>Outbound &amp; Follow-Up</span>
+          <span class="cc-nav-label">Outbound &amp; Follow-Up</span>
         </button>
-        <button type="button" class="cc-nav-btn" data-tab="copilot" role="tab" aria-selected="false">
+        <button type="button" class="cc-nav-btn" data-tab="copilot" role="tab" aria-selected="false" title="Embedded Agent">
           <span class="cc-nav-num">04</span>
-          <span>Embedded Agent</span>
+          <span class="cc-nav-label">Embedded Agent</span>
         </button>
-        <button type="button" class="cc-nav-btn" data-tab="billing" role="tab" aria-selected="false">
+        <button type="button" class="cc-nav-btn" data-tab="billing" role="tab" aria-selected="false" title="Trial & Access">
           <span class="cc-nav-num">05</span>
-          <span>Trial &amp; Access</span>
+          <span class="cc-nav-label">Trial &amp; Access</span>
+        </button>
+        <button type="button" class="cc-nav-btn" data-tab="report" role="tab" aria-selected="false" title="Status Report">
+          <span class="cc-nav-num">06</span>
+          <span class="cc-nav-label">Status Report</span>
         </button>
       </nav>
 
@@ -474,7 +639,9 @@
           <h1 class="cc-topbar-title" id="cc-topbar-title">01 / Scout &amp; Opportunities</h1>
           <span class="pill pill-blue" id="cc-mode-pill">Connecting...</span>
         </div>
-        <div class="cc-topbar-right">
+        <div class="cc-topbar-right" style="display:flex; align-items:center; gap:8px;">
+          <button id="cc-sparkle-toggle" type="button" class="cc-icon-btn" title="Toggle Gold Sparkle Effect" aria-label="Toggle gold sparkle effect">✨</button>
+          <button id="cc-report-jump-btn" type="button" class="btn btn-secondary btn-sm">Status Report</button>
           <button id="cc-refresh-btn" type="button" class="cc-icon-btn" title="Refresh & Re-Scout" aria-label="Refresh and re-scout">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           </button>
@@ -482,6 +649,34 @@
       </header>
 
       <main class="cc-content">
+        <!-- 6-Card Enterprise KPI Strip (mirrored from FLASHPOINT v4.0 local dashboard) -->
+        <div class="cc-kpi-strip" aria-label="Workspace key metrics">
+          <div class="cc-kpi-card">
+            <div class="cc-kpi-label">01 Matched</div>
+            <div class="cc-kpi-val" id="kpi-matched" style="color:var(--gold-bright);">0</div>
+          </div>
+          <div class="cc-kpi-card">
+            <div class="cc-kpi-label">02 Staged</div>
+            <div class="cc-kpi-val" id="kpi-staged">0</div>
+          </div>
+          <div class="cc-kpi-card">
+            <div class="cc-kpi-label">03 Applied</div>
+            <div class="cc-kpi-val" id="kpi-applied" style="color:var(--green);">0</div>
+          </div>
+          <div class="cc-kpi-card">
+            <div class="cc-kpi-label">04 Stale &ge;14d</div>
+            <div class="cc-kpi-val" id="kpi-stale">0</div>
+          </div>
+          <div class="cc-kpi-card">
+            <div class="cc-kpi-label">05 Real Replies</div>
+            <div class="cc-kpi-val" id="kpi-replies" style="color:var(--gold-bright);">0</div>
+          </div>
+          <div class="cc-kpi-card">
+            <div class="cc-kpi-label">06 Integrity</div>
+            <div class="cc-kpi-val" id="kpi-integrity" style="color:var(--green);">100%</div>
+          </div>
+        </div>
+
         <div id="cc-paywall-banner" class="notice-box warn" style="display:none; margin-bottom:18px;">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
             <div>
@@ -676,6 +871,40 @@
             </div>
           </div>
         </section>
+
+        <!-- TAB 06: STATUS REPORT (mirrored from FLASHPOINT v4.0 Status Report) -->
+        <section id="tab-report" class="cc-panel">
+          <div class="cc-fkpi-strip" aria-label="Pipeline status breakdown">
+            <div class="cc-kpi-card"><div class="cc-kpi-label">Applied</div><div class="cc-kpi-val" id="fkpi-applied">0</div></div>
+            <div class="cc-kpi-card"><div class="cc-kpi-label">Active</div><div class="cc-kpi-val" id="fkpi-active" style="color:var(--green);">0</div></div>
+            <div class="cc-kpi-card"><div class="cc-kpi-label">Stale &ge;14d</div><div class="cc-kpi-val" id="fkpi-stale">0</div></div>
+            <div class="cc-kpi-card"><div class="cc-kpi-label">Replies</div><div class="cc-kpi-val" id="fkpi-replies" style="color:var(--gold-bright);">0</div></div>
+            <div class="cc-kpi-card"><div class="cc-kpi-label">Interviews</div><div class="cc-kpi-val" id="fkpi-interviews" style="color:var(--gold-bright);">0</div></div>
+            <div class="cc-kpi-card"><div class="cc-kpi-label">Skill Tests</div><div class="cc-kpi-val" id="fkpi-tests">0</div></div>
+            <div class="cc-kpi-card"><div class="cc-kpi-label">Archived</div><div class="cc-kpi-val" id="fkpi-archived">0</div></div>
+          </div>
+
+          <div class="cc-split">
+            <div class="card">
+              <div class="card-kicker">Itemized Application &amp; Follow-Up Matrix</div>
+              <div id="report-cat-pills" class="cc-cat-pills"></div>
+              <div id="report-matrix-list" class="status-rows"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-kicker">Executive Status &amp; Next-Action Brief</div>
+              <p style="font-size:0.85rem; color:var(--silver); margin-bottom:12px;">
+                Generate a zero-fabrication executive summary across your tracked roles, stale items, and upcoming priorities.
+              </p>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                <button id="report-generate-btn" type="button" class="btn btn-primary btn-sm">Generate Executive Report</button>
+                <button id="report-copy-btn" type="button" class="btn btn-secondary btn-sm" disabled>Copy Markdown</button>
+                <button id="report-download-btn" type="button" class="btn btn-secondary btn-sm" disabled>Download .md</button>
+              </div>
+              <div id="report-brief-output" class="cc-pre">Click "Generate Executive Report" to compile your pipeline status brief.</div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -737,11 +966,41 @@
         renderOutbound();
       }
 
+      function computeTrackerStats() {
+        const now = Date.now();
+        const staged = trackerItems.filter((i) => i.status === "Staged (Approved)").length;
+        const applied = trackerItems.filter((i) => i.status !== "Staged (Approved)" && i.status !== "Archived").length;
+        const interviews = trackerItems.filter((i) => i.status === "Interview Offer").length;
+        const tests = trackerItems.filter((i) => i.status === "Skill Test").length;
+        const responded = trackerItems.filter((i) => i.status === "Responded").length;
+        const replies = interviews + tests + responded;
+        const archived = trackerItems.filter((i) => i.status === "Archived").length;
+        const stale = trackerItems.filter((i) => {
+          if (i.status === "Archived") return false;
+          const ts = Date.parse(i.updatedAt || "");
+          return !Number.isNaN(ts) && (now - ts) >= 14 * 86400000;
+        }).length;
+        return { staged, applied, interviews, tests, responded, replies, archived, stale };
+      }
+
       function updateMetrics() {
+        const st = computeTrackerStats();
         document.getElementById("metric-matched").textContent = String(matchedJobs.length);
         document.getElementById("metric-outbound").textContent = String(trackerItems.length);
-        const followups = trackerItems.filter((i) => ["Responded", "Interview Offer", "Skill Test"].includes(i.status)).length;
-        document.getElementById("metric-followup").textContent = String(followups);
+        document.getElementById("metric-followup").textContent = String(st.replies);
+
+        const kMatched = document.getElementById("kpi-matched");
+        if (kMatched) kMatched.textContent = String(matchedJobs.length);
+        const kStaged = document.getElementById("kpi-staged");
+        if (kStaged) kStaged.textContent = String(st.staged);
+        const kApplied = document.getElementById("kpi-applied");
+        if (kApplied) kApplied.textContent = String(st.applied);
+        const kStale = document.getElementById("kpi-stale");
+        if (kStale) kStale.textContent = String(st.stale);
+        const kReplies = document.getElementById("kpi-replies");
+        if (kReplies) kReplies.textContent = String(st.replies);
+
+        renderReport();
       }
 
       function updateTrialCountdown() {
@@ -803,7 +1062,8 @@
           audit: "02 / Pre-Submit Audit",
           outbound: "03 / Outbound & Follow-Up",
           copilot: "04 / Embedded Agent",
-          billing: "05 / Trial & Access"
+          billing: "05 / Trial & Access",
+          report: "06 / Status Report"
         };
         document.querySelectorAll(".cc-nav-btn").forEach((b) => {
           const active = b.dataset.tab === tabId;
@@ -920,7 +1180,8 @@
 
         document.getElementById("cc-onboarding-banner").style.display = "none";
         statusEl.className = "notice-box";
-        statusEl.textContent = "Scouting live Greenhouse & Lever ATS boards with FLASHPOINT Agent...";
+        statusEl.textContent = "Scouting live Greenhouse, Ashby & Lever ATS boards with FLASHPOINT Agent...";
+        sonarBegin();
 
         try {
           const data = await callAgent({ action: "scout" });
@@ -941,6 +1202,8 @@
         } catch (err) {
           statusEl.className = "notice-box warn";
           statusEl.textContent = err.message;
+        } finally {
+          sonarEnd();
         }
       }
 
@@ -1202,6 +1465,7 @@
 
       document.getElementById("scout-run-btn").addEventListener("click", runScout);
       document.getElementById("cc-refresh-btn").addEventListener("click", runScout);
+      document.getElementById("cc-report-jump-btn").addEventListener("click", () => switchTab("report"));
       document.getElementById("cc-new-trial-btn").addEventListener("click", () => switchTab("onboard"));
       document.getElementById("cc-banner-start-btn").addEventListener("click", () => switchTab("onboard"));
       document.getElementById("cc-power-reset-btn").addEventListener("click", () => {
@@ -1209,8 +1473,174 @@
         window.location.reload();
       });
 
-      // Gold sparkle burst on interactive nav tabs & primary buttons (respects prefers-reduced-motion)
+      // Sonar Radar Sweep (mirrored from FLASHPOINT v4.0 local dashboard)
+      function sonarBegin() {
+        const el = document.getElementById("sonar-overlay");
+        if (el && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          el.classList.add("active");
+        }
+      }
+      function sonarEnd() {
+        const el = document.getElementById("sonar-overlay");
+        if (el) el.classList.remove("active");
+      }
+
+      // Collapsible Sidebar (mirrored from FLASHPOINT v4.0 local dashboard)
+      (function initSidebarCollapse() {
+        const KEY = "fp_sidebar_collapsed";
+        const btn = document.getElementById("cc-sidebar-collapse-btn");
+        if (localStorage.getItem(KEY) === "1") {
+          document.body.classList.add("sidebar-collapsed");
+        }
+        if (btn) {
+          btn.addEventListener("click", () => {
+            const collapsed = document.body.classList.toggle("sidebar-collapsed");
+            localStorage.setItem(KEY, collapsed ? "1" : "0");
+          });
+        }
+      })();
+
+      // Status Report Tab (mirrored from FLASHPOINT v4.0 Status Report)
+      let activeReportFilter = "ALL";
+      let lastReportMarkdown = "";
+
+      function renderReport() {
+        const st = computeTrackerStats();
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+        setTxt("fkpi-applied", st.applied);
+        setTxt("fkpi-active", st.applied + st.staged);
+        setTxt("fkpi-stale", st.stale);
+        setTxt("fkpi-replies", st.replies);
+        setTxt("fkpi-interviews", st.interviews);
+        setTxt("fkpi-tests", st.tests);
+        setTxt("fkpi-archived", st.archived);
+
+        const pillsEl = document.getElementById("report-cat-pills");
+        const listEl = document.getElementById("report-matrix-list");
+        if (!pillsEl || !listEl) return;
+
+        const cats = [
+          { key: "ALL", label: `All (${trackerItems.length})` },
+          { key: "Interview Offer", label: `Interviews (${st.interviews})` },
+          { key: "Skill Test", label: `Skill Tests (${st.tests})` },
+          { key: "Responded", label: `Responded (${st.responded})` },
+          { key: "Applied", label: `Applied (${trackerItems.filter((i) => i.status === "Applied").length})` },
+          { key: "Staged (Approved)", label: `Staged (${st.staged})` },
+          { key: "Archived", label: `Archived (${st.archived})` }
+        ];
+        pillsEl.innerHTML = "";
+        cats.forEach((c) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "cc-cat-pill" + (activeReportFilter === c.key ? " active" : "");
+          b.textContent = c.label;
+          b.addEventListener("click", () => { activeReportFilter = c.key; renderReport(); });
+          pillsEl.appendChild(b);
+        });
+
+        const rows = activeReportFilter === "ALL"
+          ? trackerItems
+          : trackerItems.filter((i) => i.status === activeReportFilter);
+        listEl.innerHTML = "";
+        if (!rows.length) {
+          listEl.innerHTML = '<div class="notice-box">No applications in this category yet. Approve a role in 02 / Pre-Submit Audit to populate your Status Report.</div>';
+          return;
+        }
+        rows.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "status-row";
+          row.style.flexWrap = "wrap";
+          const days = Math.max(0, Math.floor((Date.now() - (Date.parse(item.updatedAt || "") || Date.now())) / 86400000));
+          const left = document.createElement("div");
+          const lbl = document.createElement("div");
+          lbl.className = "status-row-label";
+          lbl.textContent = `${item.company} — ${item.title}`;
+          const note = document.createElement("div");
+          note.className = "status-row-note";
+          note.textContent = `${item.status} · ${days}d since update`;
+          left.appendChild(lbl);
+          left.appendChild(note);
+
+          const actions = document.createElement("div");
+          actions.style.display = "flex";
+          actions.style.gap = "6px";
+          const fuBtn = document.createElement("button");
+          fuBtn.type = "button";
+          fuBtn.className = "btn btn-secondary btn-sm";
+          fuBtn.textContent = "Draft Follow-Up";
+          fuBtn.addEventListener("click", () => { switchTab("outbound"); draftFollowup(item, fuBtn); });
+          actions.appendChild(fuBtn);
+          row.appendChild(left);
+          row.appendChild(actions);
+          listEl.appendChild(row);
+        });
+      }
+
+      document.getElementById("report-generate-btn").addEventListener("click", async () => {
+        const outEl = document.getElementById("report-brief-output");
+        const copyBtn = document.getElementById("report-copy-btn");
+        const dlBtn = document.getElementById("report-download-btn");
+        const genBtn = document.getElementById("report-generate-btn");
+
+        if (!session) {
+          const st = computeTrackerStats();
+          lastReportMarkdown = `# FLASHPOINT Status Report (Preview)\n\n- Matched Roles: ${matchedJobs.length}\n- Staged: ${st.staged}\n- Applied: ${st.applied}\n- Real Replies: ${st.replies}\n- Stale (>=14d): ${st.stale}\n\nStart your 3-day free trial to generate an AI-tailored executive report from NVIDIA NIM.`;
+          outEl.textContent = lastReportMarkdown;
+          copyBtn.disabled = false;
+          dlBtn.disabled = false;
+          return;
+        }
+
+        genBtn.disabled = true;
+        genBtn.textContent = "Generating...";
+        outEl.textContent = "Compiling executive pipeline report with FLASHPOINT Agent...";
+        try {
+          const data = await callAgent({
+            action: "report",
+            trackerItems: trackerItems.slice(0, 50),
+            matchedJobs: matchedJobs.slice(0, 10)
+          });
+          lastReportMarkdown = data.reportBrief || "";
+          outEl.textContent = lastReportMarkdown;
+          copyBtn.disabled = false;
+          dlBtn.disabled = false;
+        } catch (err) {
+          outEl.textContent = err.message;
+        } finally {
+          genBtn.disabled = false;
+          genBtn.textContent = "Generate Executive Report";
+        }
+      });
+
+      document.getElementById("report-copy-btn").addEventListener("click", async () => {
+        if (!lastReportMarkdown) return;
+        await navigator.clipboard.writeText(lastReportMarkdown);
+        document.getElementById("report-copy-btn").textContent = "Copied!";
+        setTimeout(() => { document.getElementById("report-copy-btn").textContent = "Copy Markdown"; }, 1800);
+      });
+
+      document.getElementById("report-download-btn").addEventListener("click", () => {
+        if (!lastReportMarkdown) return;
+        const blob = new Blob([lastReportMarkdown], { type: "text/markdown;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `FLASHPOINT_Status_Report_${new Date().toISOString().slice(0, 10)}.md`;
+        a.click();
+      });
+
+      // Gold sparkle burst on interactive nav tabs & primary buttons (with toggle + reduced-motion)
       (function initSparkle() {
+        const SPARKLE_KEY = "fp_sparkle_enabled";
+        let sparkleEnabled = localStorage.getItem(SPARKLE_KEY) !== "0";
+        const toggleBtn = document.getElementById("cc-sparkle-toggle");
+        if (toggleBtn) {
+          toggleBtn.style.opacity = sparkleEnabled ? "1" : "0.45";
+          toggleBtn.addEventListener("click", () => {
+            sparkleEnabled = !sparkleEnabled;
+            localStorage.setItem(SPARKLE_KEY, sparkleEnabled ? "1" : "0");
+            toggleBtn.style.opacity = sparkleEnabled ? "1" : "0.45";
+          });
+        }
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const canvas = document.getElementById("fp-sparkle-canvas");
         if (!canvas) return;
@@ -1223,6 +1653,7 @@
         resize();
         window.addEventListener("resize", resize);
         function burst(x, y) {
+          if (!sparkleEnabled) return;
           for (let i = 0; i < 12; i++) {
             const a = (Math.PI * 2 * i) / 12 + Math.random() * 0.4;
             const s = 1.2 + Math.random() * 2.2;

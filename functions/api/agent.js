@@ -19,11 +19,26 @@ Your purpose & symbiotic workflow:
    - Be concise, direct, and practical.`;
 
 const PUBLIC_ATS_BOARDS = [
-  { company: "Anduril", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/andurilindustries/jobs" },
+  // Greenhouse
+  { company: "Anduril Industries", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/andurilindustries/jobs" },
   { company: "Figure AI", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/figureai/jobs" },
   { company: "Databricks", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/databricks/jobs" },
   { company: "Anthropic", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/anthropic/jobs" },
   { company: "Scale AI", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/scaleai/jobs" },
+  { company: "SpaceX", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/spacex/jobs" },
+  { company: "Relativity Space", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/relativity/jobs" },
+  { company: "Apptronik", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/apptronik/jobs" },
+  { company: "Redwood Materials", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/redwoodmaterials/jobs" },
+  { company: "Agility Robotics", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/agilityrobotics/jobs" },
+  { company: "Stoke Space", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/stokespacetechnologies/jobs" },
+  { company: "Tenstorrent", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/tenstorrent/jobs" },
+  // Ashby
+  { company: "OpenAI", provider: "ashby", url: "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true" },
+  { company: "Physical Intelligence", provider: "ashby", url: "https://api.ashbyhq.com/posting-api/job-board/physicalintelligence?includeCompensation=true" },
+  { company: "Hadrian Automation", provider: "ashby", url: "https://api.ashbyhq.com/posting-api/job-board/hadrian-automation?includeCompensation=true" },
+  { company: "Skydio", provider: "ashby", url: "https://api.ashbyhq.com/posting-api/job-board/skydio?includeCompensation=true" },
+  { company: "Ramp", provider: "ashby", url: "https://api.ashbyhq.com/posting-api/job-board/ramp?includeCompensation=true" },
+  // Lever
   { company: "Zoox", provider: "lever", url: "https://api.lever.co/v0/postings/zoox?mode=json" }
 ];
 
@@ -81,16 +96,21 @@ async function scoutPublicBoards(targetRoles, locationPreference) {
         const res = await fetch(board.url, { signal: AbortSignal.timeout(4500) });
         if (!res.ok) return;
         const data = await res.json();
-        const jobs = board.provider === "greenhouse" ? (data.jobs || []) : (Array.isArray(data) ? data : []);
+        const jobs =
+          board.provider === "greenhouse" || board.provider === "ashby"
+            ? (data.jobs || [])
+            : (Array.isArray(data) ? data : []);
 
         for (const j of jobs) {
           const title = String(j.title || j.text || "").trim();
           const loc = String(
             board.provider === "greenhouse"
               ? (j.location && j.location.name) || ""
-              : (j.categories && j.categories.location) || ""
+              : board.provider === "ashby"
+                ? (j.location || "")
+                : (j.categories && j.categories.location) || ""
           ).trim();
-          const url = String(j.absolute_url || j.hostedUrl || "").trim();
+          const url = String(j.absolute_url || j.jobUrl || j.hostedUrl || "").trim();
           if (!title || !url) continue;
 
           const hayTitle = title.toLowerCase();
@@ -117,7 +137,7 @@ async function scoutPublicBoards(targetRoles, locationPreference) {
   );
 
   candidates.sort((a, b) => b.matchScore - a.matchScore);
-  return candidates.slice(0, 8);
+  return candidates.slice(0, 15);
 }
 
 async function callNvidiaNim(apiKey, model, systemPrompt, userPrompt) {
@@ -332,6 +352,24 @@ export async function onRequestPost(context) {
         company,
         jobTitle,
         followupDraft
+      });
+    }
+
+    if (action === "report") {
+      const trackerItems = Array.isArray(body.trackerItems) ? body.trackerItems.slice(0, 50) : [];
+      const matchedJobs = Array.isArray(body.matchedJobs) ? body.matchedJobs.slice(0, 10) : [];
+      const reportBrief = await callNvidiaNim(
+        env.NVIDIA_API_KEY,
+        env.NVIDIA_MODEL,
+        FLASHPOINT_SYSTEM_CHARTER + "\n\nGenerate a concise Executive Pipeline Status & Action Report in Markdown with sections: ### Pipeline Health, ### Priority Follow-Ups, and ### Recommended Next Moves.",
+        `Candidate targets:\n- Roles: ${row.target_roles}\n- Target pay: ${row.target_compensation}\n- Location: ${row.location_preference}\n\nTracked applications (${trackerItems.length}): ${JSON.stringify(trackerItems.map((i) => ({ company: i.company, title: i.title, status: i.status, updatedAt: i.updatedAt })))}\n\nTop scouted roles (${matchedJobs.length}): ${JSON.stringify(matchedJobs.map((j) => ({ company: j.company, title: j.title, matchScore: j.matchScore })))}\n\nRésumé excerpt:\n${resumeExcerpt.slice(0, 2500)}`
+      );
+
+      return Response.json({
+        ok: true,
+        orderId,
+        action: "report",
+        reportBrief
       });
     }
 
