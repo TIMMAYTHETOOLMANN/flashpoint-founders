@@ -114,6 +114,21 @@
 
       <div id="intake-feedback" class="notice-box" style="display:none; margin-top: 16px;" role="status" aria-live="polite"></div>
     </form>
+
+    <!-- Embedded FLASHPOINT Client Agent Widget (appears after trial intake succeeds) -->
+    <section id="agent-widget" class="card" style="display:none; margin-top: 24px; border-color: var(--gold-border);" aria-live="polite">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <div>
+          <div class="card-kicker" style="margin-bottom:2px;">FLASHPOINT Embedded Agent &middot; Live Session</div>
+          <h2 style="font-size:1.15rem; margin:0;">Scout &amp; Application Workspace</h2>
+        </div>
+        <button id="agent-rescout-btn" type="button" class="btn btn-secondary btn-sm">Re-Run Scout</button>
+      </div>
+      <div id="agent-status" class="notice-box" style="margin-bottom:14px;">Initializing embedded FLASHPOINT scout...</div>
+      <div id="agent-brief" style="white-space:pre-wrap; font-size:0.9rem; color:var(--platinum); margin-bottom:16px;"></div>
+      <div id="agent-jobs" class="status-rows" style="margin-bottom:16px;"></div>
+      <div id="agent-tailor-output" class="notice-box" style="display:none; white-space:pre-wrap; font-size:0.88rem;"></div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -254,8 +269,16 @@
         showFeedback(
           "success",
           "3-day free trial request received (Order ID: " + payload.orderId + ", status: " + payload.fulfillmentStatus + "). " +
-          "No card was charged. Watch your delivery email for matched roles and staged materials."
+          "No card was charged. Launching your embedded FLASHPOINT Agent below..."
         );
+
+        if (payload.sessionToken) {
+          startEmbeddedAgent({
+            orderId: payload.orderId,
+            sessionToken: payload.sessionToken,
+            submittedAt: payload.submittedAt
+          });
+        }
       } catch (err) {
         if (window.turnstile && typeof window.turnstile.reset === "function") {
           window.turnstile.reset();
@@ -266,6 +289,110 @@
         submitBtn.textContent = "Start 3-Day Free Trial";
       }
     });
+    let activeSession = null;
+
+    async function runAgentScout() {
+      if (!activeSession) return;
+      const statusEl = document.getElementById("agent-status");
+      const briefEl = document.getElementById("agent-brief");
+      const jobsEl = document.getElementById("agent-jobs");
+      statusEl.className = "notice-box";
+      statusEl.textContent = "Scouting live ATS boards & analyzing fit with FLASHPOINT Agent...";
+      briefEl.textContent = "";
+      jobsEl.innerHTML = "";
+
+      try {
+        const res = await fetch("/api/agent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...activeSession, action: "scout" })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || ("Agent returned " + res.status));
+        }
+
+        statusEl.className = "notice-box success";
+        statusEl.textContent = "Scout complete — " + (data.matchedJobs || []).length + " matching roles found.";
+        briefEl.textContent = data.agentBrief || "";
+
+        const jobs = data.matchedJobs || [];
+        jobsEl.innerHTML = "";
+        jobs.forEach((job) => {
+          const row = document.createElement("div");
+          row.className = "status-row";
+
+          const left = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "status-row-label";
+          title.textContent = job.company + " — " + job.title;
+          const note = document.createElement("div");
+          note.className = "status-row-note";
+          note.textContent = job.location + " · Fit Score: " + job.matchScore;
+          left.appendChild(title);
+          left.appendChild(note);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-primary btn-sm";
+          btn.textContent = "Tailor Package";
+          btn.addEventListener("click", () => runAgentTailor(job, btn));
+
+          row.appendChild(left);
+          row.appendChild(btn);
+          jobsEl.appendChild(row);
+        });
+      } catch (err) {
+        statusEl.className = "notice-box warn";
+        statusEl.textContent = "Embedded agent unavailable (" + err.message + ").";
+      }
+    }
+
+    async function runAgentTailor(job, btn) {
+      if (!activeSession) return;
+      const outEl = document.getElementById("agent-tailor-output");
+      btn.disabled = true;
+      btn.textContent = "Tailoring...";
+      outEl.style.display = "block";
+      outEl.className = "notice-box";
+      outEl.textContent = "Generating zero-fabrication tailored package for " + job.company + "...";
+
+      try {
+        const res = await fetch("/api/agent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...activeSession,
+            action: "tailor",
+            company: job.company,
+            jobTitle: job.title,
+            jobUrl: job.url
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || ("Tailor returned " + res.status));
+        }
+        outEl.className = "notice-box success";
+        outEl.textContent = data.tailoredPackage || "";
+      } catch (err) {
+        outEl.className = "notice-box error";
+        outEl.textContent = "Tailoring failed: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Tailor Package";
+      }
+    }
+
+    function startEmbeddedAgent(session) {
+      activeSession = session;
+      const widget = document.getElementById("agent-widget");
+      widget.style.display = "block";
+      widget.scrollIntoView({ behavior: "smooth", block: "start" });
+      runAgentScout();
+    }
+
+    document.getElementById("agent-rescout-btn")?.addEventListener("click", runAgentScout);
   </script>
 </body>
 </html>

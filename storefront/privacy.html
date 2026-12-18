@@ -44,7 +44,7 @@
     <ul>
       <li><strong>Stripe:</strong> Independently processes optional post-trial $6.67/month subscription payments under Stripe's privacy and PCI-DSS controls.</li>
       <li><strong>Cloudflare (Pages, Functions, Turnstile, D1, R2):</strong> Hosts the storefront, verifies anti-bot challenges, stores private uploaded files in R2, and stores trial/order records in D1.</li>
-      <li><strong>Operator Fulfillment &amp; AI Tooling:</strong> Uploaded files are not automatically sent to external AI providers upon upload. During trial or subscription fulfillment, the operator may use AI model providers or local document-generation tools strictly to prepare your application materials. We do not sell your personal data.</li>
+      <li><strong>NVIDIA NIM (AI Inference):</strong> When you run the embedded FLASHPOINT Agent or during trial/subscription fulfillment, your target role criteria and uploaded r&eacute;sum&eacute; text are sent over HTTPS to NVIDIA NIM (`integrate.api.nvidia.com`) solely to analyze postings and draft zero-fabrication application materials. We do not sell your personal data.</li>
     </ul>
 
     <h2>4. Data Retention &amp; Deletion Procedure</h2>
