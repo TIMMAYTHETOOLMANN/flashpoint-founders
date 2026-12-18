@@ -9,6 +9,27 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div id="fp-deco-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none" style="width:100%;height:100%;">
+      <defs>
+        <linearGradient id="fpSteelL" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#2a313a" stop-opacity="0.52" />
+          <stop offset="100%" stop-color="#0d1013" stop-opacity="0.08" />
+        </linearGradient>
+        <linearGradient id="fpSteelR" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2a313a" stop-opacity="0.52" />
+          <stop offset="100%" stop-color="#0d1013" stop-opacity="0.08" />
+        </linearGradient>
+      </defs>
+      <polygon points="0,0 260,0 0,220" fill="url(#fpSteelL)" />
+      <polygon points="1440,0 1180,0 1440,220" fill="url(#fpSteelR)" />
+      <line x1="0" y1="220" x2="260" y2="0" stroke="rgba(244,223,157,0.42)" stroke-width="1.2" />
+      <line x1="1440" y1="220" x2="1180" y2="0" stroke="rgba(244,223,157,0.42)" stroke-width="1.2" />
+      <polyline points="0,360 65,425 0,490" fill="none" stroke="rgba(212,175,55,0.18)" stroke-width="1" />
+      <polyline points="1440,360 1375,425 1440,490" fill="none" stroke="rgba(212,175,55,0.18)" stroke-width="1" />
+    </svg>
+  </div>
+  <canvas id="fp-sparkle-canvas" aria-hidden="true"></canvas>
   <header class="site-header">
     <div class="container nav-inner">
       <a href="index.html" class="brand">
@@ -394,6 +415,62 @@
 
     const tabs = document.querySelectorAll(".demo-tab");
     const panels = document.querySelectorAll(".demo-panel");
+
+    // Subtle gold sparkler burst on interactive tabs & FAQ dropdowns
+    const fpSparkle = (() => {
+      const canvas = document.getElementById("fp-sparkle-canvas");
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!canvas || reduceMotion) return { burst() {} };
+      const ctx = canvas.getContext("2d");
+      let parts = [];
+      let raf = 0;
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      window.addEventListener("resize", resize);
+      const colors = ["#f4df9d", "#d4af37", "#edf0f5", "#fbbf24"];
+      function frame() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        parts = parts.filter((p) => p.life > 0);
+        for (const p of parts) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14;
+          p.life -= 0.032;
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.c;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (parts.length > 0) raf = requestAnimationFrame(frame);
+        else raf = 0;
+      }
+      return {
+        burst(x, y) {
+          for (let i = 0; i < 24; i++) {
+            const ang = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.25;
+            const spd = 1.8 + Math.random() * 3.4;
+            parts.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.4, r: 1.4 + Math.random() * 1.4, life: 1, c: colors[i % colors.length] });
+          }
+          if (!raf) raf = requestAnimationFrame(frame);
+        }
+      };
+    })();
+
+    document.addEventListener("click", (ev) => {
+      const trigger = ev.target.closest(".demo-tab, .faq-item > summary");
+      if (!trigger) return;
+      const rect = trigger.getBoundingClientRect();
+      const x = (ev.clientX && ev.clientX > 0) ? ev.clientX : rect.left + rect.width / 2;
+      const y = (ev.clientY && ev.clientY > 0) ? ev.clientY : rect.top + rect.height / 2;
+      fpSparkle.burst(x, y);
+    });
+
     tabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         tabs.forEach((t) => t.setAttribute("aria-selected", "false"));
