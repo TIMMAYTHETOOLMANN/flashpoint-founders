@@ -8,14 +8,65 @@
   <link rel="icon" type="image/svg+xml" href="assets/flashpoint-mark.svg" />
   <link rel="stylesheet" href="styles.css" />
   <style>
+    :root {
+      --surface-0: #0b0d0f;
+      --surface-1: #111418;
+      --surface-2: #15191e;
+      --surface-3: #1b2027;
+      --gold-primary: #d4af37;
+      --gold-bright: #f4df9d;
+      --gold-dim: rgba(212, 175, 55, 0.12);
+      --border-default: rgba(212, 175, 55, 0.22);
+      --border-strong: rgba(212, 175, 55, 0.42);
+      --emerald: #34d399;
+      --purple: #c084fc;
+      --amber: #fbbf24;
+    }
     body {
       overflow-x: hidden;
-      background-color: #0b0d0f;
+      background-color: var(--surface-0);
       background-image:
         radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.07), transparent 45%),
         radial-gradient(rgba(244, 223, 157, 0.13) 1px, transparent 1px),
         repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.011) 0px, rgba(255, 255, 255, 0.011) 1px, transparent 1px, transparent 5px);
       background-size: 100% 100%, 42px 42px, auto;
+      color: #edf0f5;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      letter-spacing: -0.011em;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .cc-shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+    .cc-sidebar {
+      background: linear-gradient(180deg, #161b21 0%, #0d1014 48%, #080a0d 100%);
+      border-right: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow:
+        inset -1px 0 0 rgba(244, 223, 157, 0.08),
+        inset 1px 0 0 rgba(255, 255, 255, 0.04),
+        12px 0 42px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .cc-sidebar-top {
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
     }
     .cc-power-btn {
       position: absolute;
@@ -26,17 +77,53 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      color: var(--silver-muted);
+      color: #717986;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      transition: all 0.18s ease;
+      z-index: 10;
     }
     .cc-power-btn:hover {
       background: rgba(244, 63, 94, 0.2);
       border-color: rgba(244, 63, 94, 0.45);
       color: #fb7185;
+    }
+    .cc-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 30px;
+    }
+    .cc-brand-row img {
+      width: 28px;
+      height: 32px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.35));
+    }
+    .fp-gold-wordmark {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      background: linear-gradient(180deg, #f7e6b2 0%, #d4af37 65%, #9f7a24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .fp-version-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      background: var(--gold-dim);
+      border: 1px solid var(--border-strong);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .cc-brand-sub {
+      font-size: 0.66rem;
+      color: rgba(244, 223, 157, 0.8);
+      font-weight: 500;
+      margin-top: 1px;
     }
     .fp-gold-divider {
       display: flex;
@@ -58,296 +145,129 @@
       background: linear-gradient(90deg, #9a7622, #f4df9d, #9a7622);
       box-shadow: 0 0 10px rgba(212, 175, 55, 0.45);
     }
-    #fp-sparkle-canvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 60;
-    }
-    .cc-shell {
-      display: grid;
-      grid-template-columns: 268px 1fr;
-      min-height: 100vh;
-      position: relative;
-      z-index: 1;
-      transition: grid-template-columns 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    body.sidebar-collapsed .cc-shell {
-      grid-template-columns: 72px 1fr;
-    }
-    body.sidebar-collapsed .cc-brand-text,
-    body.sidebar-collapsed .cc-trial-card,
-    body.sidebar-collapsed .cc-metrics-grid,
-    body.sidebar-collapsed .cc-nav-label,
-    body.sidebar-collapsed .cc-sidebar-footer,
-    body.sidebar-collapsed .fp-gold-divider {
-      display: none;
-    }
-    body.sidebar-collapsed .cc-brand-box {
-      padding: 4px 0 12px;
-      justify-content: center;
-    }
-    body.sidebar-collapsed .cc-power-btn {
-      display: none;
-    }
-    body.sidebar-collapsed .cc-nav-btn {
-      justify-content: center;
-      padding: 10px 0;
-    }
-    .cc-kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .cc-kpi-card {
-      background: linear-gradient(160deg, rgba(24, 29, 36, 0.94), rgba(13, 16, 20, 0.98));
-      border: 1px solid rgba(212, 175, 55, 0.2);
-      border-radius: 10px;
-      padding: 11px 12px;
-      box-shadow: inset 0 1px 0 rgba(244, 223, 157, 0.06);
-    }
-    .cc-kpi-label {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--silver-muted);
-      font-weight: 600;
-    }
-    .cc-kpi-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--platinum);
-      margin-top: 3px;
-    }
-    .cc-fkpi-strip {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .cc-cat-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    .cc-cat-pill {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      color: var(--silver);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .cc-cat-pill.active,
-    .cc-cat-pill:hover {
-      background: rgba(212, 175, 55, 0.16);
-      border-color: rgba(212, 175, 55, 0.45);
-      color: var(--gold-bright);
-    }
-    #sonar-overlay {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 55;
-      opacity: 0;
-      transition: opacity 0.34s ease;
-      background: radial-gradient(ellipse at center, rgba(10, 22, 30, 0.62) 0%, rgba(4, 6, 10, 0.82) 100%);
-      backdrop-filter: blur(2px) saturate(0.85);
-    }
-    #sonar-overlay.active { opacity: 1; }
-    #sonar-overlay::before,
-    #sonar-overlay::after {
-      content: "";
-      position: absolute;
-      inset: -30%;
-      background: conic-gradient(from 0deg,
-        rgba(190, 230, 255, 0.00) 0deg,
-        rgba(190, 230, 255, 0.00) 296deg,
-        rgba(190, 230, 255, 0.07) 334deg,
-        rgba(220, 242, 255, 0.19) 356deg,
-        rgba(255, 255, 255, 0.40) 359.5deg,
-        rgba(255, 255, 255, 0.00) 360deg);
-      border-radius: 50%;
-      animation: sonarSpin 2.05s linear infinite;
-    }
-    #sonar-overlay::after {
-      inset: 6%;
-      animation-duration: 3.1s;
-      opacity: 0.5;
-    }
-    @keyframes sonarSpin { to { transform: rotate(360deg); } }
-    #sonar-overlay .sonar-ping {
-      position: absolute;
-      inset: 0;
-      margin: auto;
-      width: 40vmax;
-      height: 40vmax;
-      border-radius: 50%;
-      border: 1px solid rgba(200, 232, 255, 0.38);
-      animation: sonarPing 2.6s ease-out infinite;
-    }
-    #sonar-overlay .sonar-ping:nth-child(2) { animation-delay: 0.87s; }
-    #sonar-overlay .sonar-ping:nth-child(3) { animation-delay: 1.74s; }
-    @keyframes sonarPing {
-      0% { transform: scale(0.12); opacity: 0.85; }
-      100% { transform: scale(1.5); opacity: 0; }
-    }
-    #sonar-overlay .sonar-grid {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(180, 220, 255, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(180, 220, 255, 0.05) 1px, transparent 1px);
-      background-size: 48px 48px;
-    }
-    #sonar-overlay .sonar-sweep-line {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      bottom: 0;
-      width: 1px;
-      background: linear-gradient(to bottom, transparent, rgba(212, 175, 55, 0.35), transparent);
-    }
-    @media (max-width: 1120px) {
-      .cc-kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .cc-fkpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-    @media (max-width: 640px) {
-      .cc-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .cc-fkpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .cc-sidebar {
-      background: linear-gradient(180deg, #161b21 0%, #0d1014 52%, #080a0d 100%);
-      border-right: 1px solid rgba(212, 175, 55, 0.28);
-      box-shadow: inset -1px 0 0 rgba(244, 223, 157, 0.08), 10px 0 36px rgba(0, 0, 0, 0.65);
-      padding: 18px 14px;
+    .fp-side-metrics {
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
+      gap: 5px;
     }
-    .cc-brand-box {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 4px 6px 12px 34px;
-    }
-    .cc-brand-box img {
-      width: 28px;
-      height: 32px;
-      flex-shrink: 0;
-    }
-    .cc-brand-title {
-      font-weight: 800;
-      font-size: 0.98rem;
-      letter-spacing: 0.08em;
-      background: linear-gradient(180deg, #f7e6b2 0%, #d4af37 65%, #9f7a24 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .cc-brand-sub {
-      font-size: 0.72rem;
-      color: var(--silver-muted);
-      margin-top: 2px;
-    }
-    .cc-trial-card {
-      background: linear-gradient(160deg, rgba(26, 31, 39, 0.94), rgba(13, 16, 20, 0.98));
-      border: 1px solid rgba(212, 175, 55, 0.28);
-      border-radius: 10px;
-      padding: 11px 12px;
-    }
-    .cc-trial-label {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--gold-bright);
-      font-weight: 700;
-    }
-    .cc-trial-timer {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: var(--platinum);
-      margin-top: 3px;
-    }
-    .cc-metrics-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 7px;
-    }
-    .cc-metric-row {
+    .fp-side-metric {
+      background: linear-gradient(160deg, rgba(26, 31, 39, 0.92), rgba(13, 16, 20, 0.96));
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      border-radius: 6px;
+      padding: 5px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      font-size: 0.78rem;
+      font-size: 0.65rem;
     }
-    .cc-metric-row span {
-      color: var(--silver);
+    .fp-side-metric span:first-child {
+      color: #94a3b8;
+      letter-spacing: 0.04em;
     }
-    .cc-metric-row strong {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      color: var(--gold-bright);
-      font-size: 0.88rem;
-    }
-    .cc-nav {
+    .cc-nav-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      flex: 1;
+      gap: 3px;
+    }
+    .cc-nav-section {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #525d6d;
+      padding: 6px 8px 4px;
     }
     .cc-nav-btn {
       width: 100%;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 11px;
+      padding: 8px 10px;
       border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 2px 6px rgba(0, 0, 0, 0.35);
       background: rgba(255, 255, 255, 0.015);
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      color: var(--silver);
-      font-size: 0.84rem;
+      color: #94a3b8;
+      font-size: 0.78rem;
       font-weight: 500;
       cursor: pointer;
       text-align: left;
-      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      position: relative;
+      transition: all 0.16s ease;
     }
     .cc-nav-btn:hover {
-      background: rgba(212, 175, 55, 0.08);
-      border-color: rgba(212, 175, 55, 0.25);
-      color: var(--platinum);
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.045);
+      border-color: rgba(212, 175, 55, 0.2);
     }
     .cc-nav-btn.active {
-      background: linear-gradient(90deg, rgba(212, 175, 55, 0.18), rgba(212, 175, 55, 0.04));
-      border-color: rgba(212, 175, 55, 0.45);
-      color: var(--gold-bright);
+      color: #f4df9d;
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.16), rgba(212, 175, 55, 0.03));
+      border-color: rgba(212, 175, 55, 0.42);
+      box-shadow: inset 3px 0 0 #d4af37, 0 2px 10px rgba(0, 0, 0, 0.45);
       font-weight: 600;
     }
     .cc-nav-num {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.72rem;
-      color: var(--gold);
-      opacity: 0.85;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.65rem;
+      color: #64748b;
+      width: 16px;
+      flex-shrink: 0;
+    }
+    .cc-nav-btn.active .cc-nav-num {
+      color: #d4af37;
+    }
+    .cc-nav-badge {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.65rem;
+      color: #64748b;
+    }
+    .cc-action-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+    .cc-action-btn:hover {
+      background: rgba(212, 175, 55, 0.14);
+      border-color: rgba(212, 175, 55, 0.32);
+      color: #f4df9d;
     }
     .cc-sidebar-footer {
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
-      padding-top: 12px;
+      padding: 10px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      background: #080a10;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
+    }
+    .cc-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #f0c35e;
+      flex-shrink: 0;
     }
     .cc-main {
       display: flex;
@@ -355,14 +275,14 @@
       min-width: 0;
     }
     .cc-topbar {
+      height: 45px;
+      padding: 0 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 24px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(11, 13, 15, 0.88);
-      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.24);
+      background: rgba(11, 13, 15, 0.85);
+      backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
       z-index: 20;
@@ -370,13 +290,14 @@
     .cc-topbar-left {
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-width: 0;
+      gap: 10px;
     }
     .cc-topbar-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--platinum);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #edf0f5;
       margin: 0;
     }
     .cc-topbar-right {
@@ -385,131 +306,203 @@
       gap: 8px;
     }
     .cc-icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--silver);
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      background: rgba(255, 255, 255, 0.03);
+      color: #d4af37;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      transition: all 0.16s ease;
     }
     .cc-icon-btn:hover {
-      border-color: var(--gold-border);
-      color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.16);
+      border-color: rgba(244, 223, 157, 0.55);
+      color: #f4df9d;
     }
     .cc-content {
-      padding: 22px 24px 48px;
-      max-width: 1120px;
+      padding: 20px 28px 42px;
       width: 100%;
     }
-    .cc-panel {
-      display: none;
+    .enterprise-card {
+      background: linear-gradient(165deg, rgba(30, 36, 44, 0.9) 0%, rgba(18, 22, 27, 0.96) 55%, rgba(12, 14, 18, 0.98) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 36px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
     }
-    .cc-panel.active {
-      display: block;
+    .enterprise-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 2px;
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(90deg, #9a7622, #f4df9d, #9a7622);
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.55);
     }
-    .cc-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-    .cc-search {
-      flex: 1;
-      min-width: 210px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 9px 12px;
-      color: var(--platinum);
-      font-size: 0.88rem;
-    }
-    .cc-split {
+    .kpi-grid-6 {
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 18px;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      padding: 14px 16px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 98px;
+    }
+    .kpi-label {
+      font-size: 0.63rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+    }
+    .kpi-bottom {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .kpi-val {
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .kpi-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+    .split-12 {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 20px;
       align-items: start;
     }
+    .panel-pad {
+      padding: 20px 22px;
+    }
+    .panel-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .panel-hdr h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin: 0;
+    }
+    .cc-pill-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: #94a3b8;
+    }
+    .cc-pill-emerald {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+    }
+    .cc-pill-gold {
+      border-color: rgba(212, 175, 55, 0.4);
+      background: rgba(212, 175, 55, 0.12);
+      color: #f4df9d;
+    }
+    .cc-input {
+      background: rgba(10, 12, 16, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: #e2e8f0;
+      font-size: 0.82rem;
+    }
+    .cc-input:focus {
+      outline: none;
+      border-color: rgba(212, 175, 55, 0.5);
+    }
+    .cc-btn-gold {
+      background: linear-gradient(180deg, #f4df9d 0%, #d4af37 55%, #b28927 100%);
+      color: #0b0d0f;
+      border: 1px solid rgba(244, 223, 157, 0.6);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cc-btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cc-btn-ghost:hover {
+      border-color: rgba(212, 175, 55, 0.4);
+      color: #f4df9d;
+    }
+    .cc-panel { display: none; }
+    .cc-panel.active { display: block; }
     .cc-pre {
       white-space: pre-wrap;
-      font-size: 0.87rem;
+      font-size: 0.82rem;
       line-height: 1.55;
-      color: var(--platinum);
-      background: rgba(8, 10, 13, 0.72);
-      border: 1px solid var(--border);
+      color: #e2e8f0;
+      background: rgba(8, 10, 13, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.18);
       border-radius: 8px;
       padding: 14px;
-      max-height: 460px;
+      max-height: 420px;
       overflow-y: auto;
     }
     .cc-chat-log {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 380px;
+      max-height: 360px;
       overflow-y: auto;
       padding: 12px;
-      background: rgba(8, 10, 13, 0.68);
-      border: 1px solid var(--border);
+      background: rgba(8, 10, 13, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.18);
       border-radius: 8px;
       margin-bottom: 12px;
     }
-    .cc-msg {
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      line-height: 1.5;
-      white-space: pre-wrap;
+    .cc-msg { padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; line-height: 1.5; white-space: pre-wrap; }
+    .cc-msg-user { align-self: flex-end; max-width: 82%; background: rgba(212, 175, 55, 0.14); border: 1px solid rgba(212, 175, 55, 0.32); color: #f8fafc; }
+    .cc-msg-agent { align-self: flex-start; max-width: 90%; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); color: #cbd5e1; }
+    .cc-mobile-menu-btn { display: none; }
+    #fp-sparkle-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+    @media (max-width: 1120px) {
+      .kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .split-12 { grid-template-columns: 1fr; }
     }
-    .cc-msg-user {
-      align-self: flex-end;
-      max-width: 82%;
-      background: rgba(212, 175, 55, 0.14);
-      border: 1px solid rgba(212, 175, 55, 0.32);
-      color: var(--platinum);
-    }
-    .cc-msg-agent {
-      align-self: flex-start;
-      max-width: 90%;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: var(--silver);
-    }
-    .cc-mobile-menu-btn {
-      display: none;
-    }
-    @media (max-width: 920px) {
-      .cc-shell {
-        grid-template-columns: 1fr;
-      }
-      .cc-sidebar {
-        position: fixed;
-        left: -290px;
-        top: 0;
-        width: 268px;
-        z-index: 40;
-        transition: left 0.22s ease;
-      }
-      .cc-sidebar.open {
-        left: 0;
-      }
-      .cc-mobile-menu-btn {
-        display: inline-flex;
-      }
-      .cc-split {
-        grid-template-columns: 1fr;
-      }
-      .cc-content {
-        padding: 16px 14px 40px;
-      }
-      .cc-topbar {
-        padding: 10px 14px;
-      }
+    @media (max-width: 900px) {
+      .cc-shell { grid-template-columns: 1fr; }
+      .cc-sidebar { position: fixed; left: -275px; top: 0; width: 260px; z-index: 50; transition: left 0.22s ease; }
+      .cc-sidebar.open { left: 0; }
+      .cc-mobile-menu-btn { display: inline-flex; }
+      .kpi-grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cc-content { padding: 14px; }
     }
   </style>
 </head>
@@ -531,102 +524,102 @@
           <stop offset="100%" stop-color="#9a7622" stop-opacity="0.06" />
         </linearGradient>
       </defs>
-      <polygon points="240,0 500,0 240,220" fill="url(#fpSteelL)" />
+      <polygon points="260,0 520,0 260,220" fill="url(#fpSteelL)" />
       <polygon points="1440,0 1180,0 1440,220" fill="url(#fpSteelR)" />
-      <line x1="240" y1="220" x2="500" y2="0" stroke="url(#fpGoldLine)" stroke-width="1.2" />
+      <line x1="260" y1="220" x2="520" y2="0" stroke="url(#fpGoldLine)" stroke-width="1.2" />
       <line x1="1440" y1="220" x2="1180" y2="0" stroke="url(#fpGoldLine)" stroke-width="1.2" />
       <polyline points="290,900 290,260 440,115 1230,115 1380,260 1380,900" fill="none" stroke="rgba(212,175,55,0.12)" stroke-width="1" />
       <polyline points="260,360 325,425 260,490" fill="none" stroke="rgba(212,175,55,0.18)" stroke-width="1" />
       <polyline points="1440,360 1375,425 1440,490" fill="none" stroke="rgba(212,175,55,0.18)" stroke-width="1" />
-      <circle cx="340" cy="190" r="1.4" fill="#f4df9d" opacity="0.35" />
-      <circle cx="1365" cy="180" r="1.6" fill="#f4df9d" opacity="0.4" />
-      <circle cx="1395" cy="610" r="1.3" fill="#d4af37" opacity="0.3" />
-      <circle cx="315" cy="740" r="1.5" fill="#f4df9d" opacity="0.28" />
     </svg>
   </div>
   <canvas id="fp-sparkle-canvas" aria-hidden="true"></canvas>
-  <div id="sonar-overlay" aria-hidden="true">
-    <div class="sonar-grid"></div>
-    <div class="sonar-ping"></div>
-    <div class="sonar-ping"></div>
-    <div class="sonar-ping"></div>
-    <div class="sonar-sweep-line"></div>
-  </div>
+
   <div class="cc-shell">
     <aside id="cc-sidebar" class="cc-sidebar" aria-label="FLASHPOINT Command Center navigation">
-      <div class="cc-brand-box">
-        <button type="button" id="cc-power-reset-btn" class="cc-power-btn" title="Reset Local Session" aria-label="Reset local session">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
-            <line x1="12" y1="2" x2="12" y2="11.5"></line>
-          </svg>
-        </button>
-        <img src="assets/flashpoint-mark.svg" alt="FLASHPOINT Shield Crest" />
-        <div class="cc-brand-text">
-          <div class="cc-brand-title">FLASHPOINT</div>
-          <div class="cc-brand-sub">Transition to Target Role</div>
+      <div>
+        <div class="cc-sidebar-top">
+          <button type="button" id="cc-power-reset-btn" class="cc-power-btn" title="Reset Local Session" aria-label="Reset local session">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+              <line x1="12" y1="2" x2="12" y2="11.5"></line>
+            </svg>
+          </button>
+          <div class="cc-brand-row">
+            <img src="assets/flashpoint-mark.svg" alt="FLASHPOINT Shield Crest" />
+            <div style="min-width:0;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="fp-gold-wordmark">FLASHPOINT</span>
+                <span class="fp-version-pill mono">v4.0</span>
+              </div>
+              <div class="cc-brand-sub">Transition to Target Role</div>
+            </div>
+          </div>
+          <div class="fp-gold-divider" aria-hidden="true"><span class="fp-gold-divider-bar"></span></div>
+          <div class="fp-side-metrics">
+            <div class="fp-side-metric">
+              <span>72H TRIAL</span>
+              <span class="mono" style="color:#f4df9d; font-weight:700;" id="cc-trial-timer">72:00:00</span>
+            </div>
+            <div class="fp-side-metric">
+              <span>OUTBOUND APPS</span>
+              <span class="mono" style="color:#34d399; font-weight:700;" id="metric-outbound">0</span>
+            </div>
+            <div class="fp-side-metric">
+              <span>REAL REPLIES</span>
+              <span class="mono" style="color:#f0c35e; font-weight:700;" id="metric-followup">0</span>
+            </div>
+          </div>
         </div>
-        <button type="button" id="cc-sidebar-collapse-btn" class="cc-icon-btn" title="Collapse / Expand Sidebar" aria-label="Toggle sidebar width" style="margin-left:auto; padding:4px 6px;">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-      </div>
-      <div class="fp-gold-divider" aria-hidden="true"><span class="fp-gold-divider-bar"></span></div>
 
-      <div class="cc-trial-card">
-        <div class="cc-trial-label" id="cc-trial-label">72-Hour Trial Window</div>
-        <div class="cc-trial-timer" id="cc-trial-timer">Initializing...</div>
-        <div style="font-size:0.74rem; color:var(--silver-muted); margin-top:4px;" id="cc-trial-meta">No credit card required</div>
-      </div>
+        <nav class="cc-nav-scroll" role="tablist" aria-label="Workspace views">
+          <div class="cc-nav-section">Workspace</div>
+          <button type="button" class="cc-nav-btn active" data-tab="scout" role="tab" aria-selected="true">
+            <span class="cc-nav-num">01</span>
+            <span>Pipeline &amp; Scout</span>
+            <span class="cc-nav-badge" id="badge-matched">0</span>
+          </button>
+          <button type="button" class="cc-nav-btn" data-tab="audit" role="tab" aria-selected="false">
+            <span class="cc-nav-num">02</span>
+            <span>Pre-Submit Audit</span>
+          </button>
+          <button type="button" class="cc-nav-btn" data-tab="outbound" role="tab" aria-selected="false">
+            <span class="cc-nav-num">03</span>
+            <span>Outbound &amp; Follow-Up</span>
+            <span class="cc-nav-badge" id="badge-outbound">0</span>
+          </button>
+          <button type="button" class="cc-nav-btn" data-tab="copilot" role="tab" aria-selected="false">
+            <span class="cc-nav-num">04</span>
+            <span>Embedded Jarvis</span>
+          </button>
+          <button type="button" class="cc-nav-btn" data-tab="onboard" role="tab" aria-selected="false">
+            <span class="cc-nav-num">05</span>
+            <span>Onboard &amp; Launch</span>
+          </button>
+          <button type="button" class="cc-nav-btn" data-tab="billing" role="tab" aria-selected="false">
+            <span class="cc-nav-num">06</span>
+            <span>Trial &amp; Access</span>
+          </button>
 
-      <div class="cc-metrics-grid">
-        <div class="cc-metric-row">
-          <span>Matched Roles</span>
-          <strong id="metric-matched">0</strong>
-        </div>
-        <div class="cc-metric-row">
-          <span>Outbound Applications</span>
-          <strong id="metric-outbound">0</strong>
-        </div>
-        <div class="cc-metric-row">
-          <span>Legitimate Follow-Up</span>
-          <strong id="metric-followup">0</strong>
-        </div>
+          <div class="cc-nav-section" style="margin-top:8px;">Actions</div>
+          <button type="button" id="cc-action-scout" class="cc-action-btn">
+            <span>⚡</span><span>Run Live ATS Scout</span>
+          </button>
+          <button type="button" id="cc-action-onboard" class="cc-action-btn">
+            <span>✦</span><span>Start 3-Day Free Trial</span>
+          </button>
+          <a href="index.html" class="cc-action-btn" style="text-decoration:none;">
+            <span>⌂</span><span>Back to Storefront</span>
+          </a>
+        </nav>
       </div>
-
-      <nav class="cc-nav" role="tablist" aria-label="Workspace views">
-        <button type="button" class="cc-nav-btn" data-tab="onboard" role="tab" aria-selected="false" title="Onboard & Launch">
-          <span class="cc-nav-num">00</span>
-          <span class="cc-nav-label">Onboard &amp; Launch</span>
-        </button>
-        <button type="button" class="cc-nav-btn active" data-tab="scout" role="tab" aria-selected="true" title="Scout & Opportunities">
-          <span class="cc-nav-num">01</span>
-          <span class="cc-nav-label">Scout &amp; Opportunities</span>
-        </button>
-        <button type="button" class="cc-nav-btn" data-tab="audit" role="tab" aria-selected="false" title="Pre-Submit Audit">
-          <span class="cc-nav-num">02</span>
-          <span class="cc-nav-label">Pre-Submit Audit</span>
-        </button>
-        <button type="button" class="cc-nav-btn" data-tab="outbound" role="tab" aria-selected="false" title="Outbound & Follow-Up">
-          <span class="cc-nav-num">03</span>
-          <span class="cc-nav-label">Outbound &amp; Follow-Up</span>
-        </button>
-        <button type="button" class="cc-nav-btn" data-tab="copilot" role="tab" aria-selected="false" title="Embedded Agent">
-          <span class="cc-nav-num">04</span>
-          <span class="cc-nav-label">Embedded Agent</span>
-        </button>
-        <button type="button" class="cc-nav-btn" data-tab="billing" role="tab" aria-selected="false" title="Trial & Access">
-          <span class="cc-nav-num">05</span>
-          <span class="cc-nav-label">Trial &amp; Access</span>
-        </button>
-        <button type="button" class="cc-nav-btn" data-tab="report" role="tab" aria-selected="false" title="Status Report">
-          <span class="cc-nav-num">06</span>
-          <span class="cc-nav-label">Status Report</span>
-        </button>
-      </nav>
 
       <div class="cc-sidebar-footer">
-        <button type="button" id="cc-new-trial-btn" class="btn btn-secondary btn-sm" style="width:100%;">New Trial / Upload Résumé</button>
-        <a href="index.html" style="font-size:0.78rem; color:var(--silver-muted); text-align:center;">Back to Storefront</a>
+        <div class="cc-avatar" id="cc-user-initials">FP</div>
+        <div style="min-width:0;">
+          <div style="font-size:0.75rem; font-weight:700; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="cc-user-label">Founder's Trial</div>
+          <div style="font-size:0.65rem; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="cc-trial-meta">No card required</div>
+        </div>
       </div>
     </aside>
 
@@ -634,168 +627,138 @@
       <header class="cc-topbar">
         <div class="cc-topbar-left">
           <button id="cc-mobile-menu-btn" type="button" class="cc-icon-btn cc-mobile-menu-btn" aria-label="Toggle sidebar">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
-          <h1 class="cc-topbar-title" id="cc-topbar-title">01 / Scout &amp; Opportunities</h1>
-          <span class="pill pill-blue" id="cc-mode-pill">Connecting...</span>
+          <h1 class="cc-topbar-title" id="cc-topbar-title">PIPELINE &amp; SCOUT MANAGEMENT</h1>
+          <span class="cc-pill-tag cc-pill-gold mono" id="cc-mode-pill">PREVIEW MODE</span>
         </div>
-        <div class="cc-topbar-right" style="display:flex; align-items:center; gap:8px;">
-          <button id="cc-sparkle-toggle" type="button" class="cc-icon-btn" title="Toggle Gold Sparkle Effect" aria-label="Toggle gold sparkle effect">✨</button>
-          <button id="cc-report-jump-btn" type="button" class="btn btn-secondary btn-sm">Status Report</button>
+        <div class="cc-topbar-right">
+          <button id="cc-sparkle-toggle" type="button" class="cc-icon-btn" title="Toggle gold sparkle effect" aria-label="Toggle sparkle effect">✦</button>
           <button id="cc-refresh-btn" type="button" class="cc-icon-btn" title="Refresh & Re-Scout" aria-label="Refresh and re-scout">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           </button>
         </div>
       </header>
 
       <main class="cc-content">
-        <!-- 6-Card Enterprise KPI Strip (mirrored from FLASHPOINT v4.0 local dashboard) -->
-        <div class="cc-kpi-strip" aria-label="Workspace key metrics">
-          <div class="cc-kpi-card">
-            <div class="cc-kpi-label">01 Matched</div>
-            <div class="cc-kpi-val" id="kpi-matched" style="color:var(--gold-bright);">0</div>
-          </div>
-          <div class="cc-kpi-card">
-            <div class="cc-kpi-label">02 Staged</div>
-            <div class="cc-kpi-val" id="kpi-staged">0</div>
-          </div>
-          <div class="cc-kpi-card">
-            <div class="cc-kpi-label">03 Applied</div>
-            <div class="cc-kpi-val" id="kpi-applied" style="color:var(--green);">0</div>
-          </div>
-          <div class="cc-kpi-card">
-            <div class="cc-kpi-label">04 Stale &ge;14d</div>
-            <div class="cc-kpi-val" id="kpi-stale">0</div>
-          </div>
-          <div class="cc-kpi-card">
-            <div class="cc-kpi-label">05 Real Replies</div>
-            <div class="cc-kpi-val" id="kpi-replies" style="color:var(--gold-bright);">0</div>
-          </div>
-          <div class="cc-kpi-card">
-            <div class="cc-kpi-label">06 Integrity</div>
-            <div class="cc-kpi-val" id="kpi-integrity" style="color:var(--green);">100%</div>
-          </div>
-        </div>
-
-        <div id="cc-paywall-banner" class="notice-box warn" style="display:none; margin-bottom:18px;">
+        <div id="cc-paywall-banner" class="enterprise-card panel-pad" style="display:none; margin-bottom:18px; border-color:rgba(244,63,94,0.45);">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
             <div>
-              <strong>72-Hour Free Trial Ended</strong>
-              <div style="font-size:0.86rem; margin-top:2px;">Restore full FLASHPOINT scouting, tailoring, and agent access for $6.67/month.</div>
+              <strong style="color:#fda4af;">72-Hour Free Trial Ended</strong>
+              <div style="font-size:0.82rem; color:#cbd5e1; margin-top:2px;">Restore full FLASHPOINT scouting, tailoring, and agent access for $6.67/month.</div>
             </div>
-            <a id="cc-paywall-cta" href="https://buy.stripe.com/4gM5kDgoLbkqfEj64b5J600" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Continue for $6.67/month</a>
+            <a id="cc-paywall-cta" href="https://buy.stripe.com/4gM5kDgoLbkqfEj64b5J600" target="_blank" rel="noopener noreferrer" class="cc-btn-gold" style="text-decoration:none;">Continue for $6.67/month</a>
           </div>
         </div>
 
-        <div id="cc-onboarding-banner" class="notice-box" style="display:none; margin-bottom:18px; border-color:var(--gold-border);">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
-            <div>
-              <strong>Preview Mode (Illustrative Workspace)</strong>
-              <div style="font-size:0.86rem; color:var(--silver); margin-top:2px;">You are viewing the live Command Center layout with sample roles. Upload your résumé and targets to activate your real 72-hour trial.</div>
+        <!-- 6-KPI ROW (Matching 127.0.0.1:5178) -->
+        <section class="kpi-grid-6" aria-label="Command Center KPIs">
+          <div class="enterprise-card kpi-card">
+            <div class="kpi-label">LIVE ATS QUEUE</div>
+            <div class="kpi-bottom">
+              <span class="kpi-val mono" style="color:#ffffff;" id="kpi-matched">0</span>
+              <span class="kpi-tag" style="color:#34d399;">D1 + R2</span>
             </div>
-            <button type="button" id="cc-banner-start-btn" class="btn btn-primary btn-sm">Start 3-Day Free Trial</button>
           </div>
-        </div>
-
-        <!-- TAB 00: ONBOARD & LAUNCH -->
-        <section id="tab-onboard" class="cc-panel">
-          <form id="cc-intake-form" class="card" novalidate>
-            <div class="card-kicker">00 / Activate 72-Hour Cardless Trial</div>
-            <p style="font-size:0.88rem; color:var(--silver); margin-bottom:16px;">
-              Provide your target role, compensation, and résumé once. Your embedded FLASHPOINT Jarvis agent will immediately scout live ATS boards and stage tailored materials for your review.
-            </p>
-            <div style="position:absolute; left:-9999px;" aria-hidden="true">
-              <label for="cc-website">Website</label>
-              <input id="cc-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          <div class="enterprise-card kpi-card">
+            <div class="kpi-label">READY FOR SUBMIT</div>
+            <div class="kpi-bottom">
+              <span class="kpi-val mono" style="color:#d4a847;" id="kpi-staged">0</span>
+              <span class="kpi-tag" style="color:#f0c35e;">Tailored &amp; Tagged</span>
             </div>
-            <div class="cc-split" style="margin-bottom:12px;">
-              <div>
-                <label for="cc-fullName" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Full Name *</label>
-                <input id="cc-fullName" name="fullName" type="text" required maxlength="120" class="cc-search" style="width:100%;" placeholder="Jordan Taylor" />
-              </div>
-              <div>
-                <label for="cc-email" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Email *</label>
-                <input id="cc-email" name="email" type="email" required maxlength="160" class="cc-search" style="width:100%;" placeholder="jordan@example.com" />
-              </div>
+          </div>
+          <div class="enterprise-card kpi-card">
+            <div class="kpi-label">CONFIRMED APPLIED</div>
+            <div class="kpi-bottom">
+              <span class="kpi-val mono" style="color:#34d399;" id="kpi-applied">0</span>
+              <span class="kpi-tag" style="color:#34d399;">Human Approved</span>
             </div>
-            <div class="cc-split" style="margin-bottom:12px;">
-              <div>
-                <label for="cc-targetRoles" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Target Role(s) *</label>
-                <input id="cc-targetRoles" name="targetRoles" type="text" required maxlength="240" class="cc-search" style="width:100%;" placeholder="Automation Engineer, Controls Systems" />
-              </div>
-              <div>
-                <label for="cc-targetComp" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Target Compensation *</label>
-                <input id="cc-targetComp" name="targetCompensation" type="text" required maxlength="120" class="cc-search" style="width:100%;" placeholder="$120,000 - $150,000" />
-              </div>
+          </div>
+          <div class="enterprise-card kpi-card">
+            <div class="kpi-label">REAL REPLIES</div>
+            <div class="kpi-bottom">
+              <span class="kpi-val mono" style="color:#fbbf24;" id="kpi-replies">0</span>
+              <span class="kpi-tag" style="color:#fbbf24;">Outreach</span>
             </div>
-            <div class="cc-split" style="margin-bottom:12px;">
-              <div>
-                <label for="cc-locationPref" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Location Preference *</label>
-                <input id="cc-locationPref" name="locationPreference" type="text" required maxlength="160" class="cc-search" style="width:100%;" placeholder="Remote US or Austin, TX" />
-              </div>
-              <div>
-                <label for="cc-jobUrl" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Sample Job URL (optional)</label>
-                <input id="cc-jobUrl" name="jobUrl" type="url" maxlength="500" class="cc-search" style="width:100%;" placeholder="https://boards.greenhouse.io/..." />
-              </div>
+          </div>
+          <div class="enterprise-card kpi-card">
+            <div class="kpi-label">EMBEDDED AGENT</div>
+            <div class="kpi-bottom">
+              <span class="kpi-val mono" style="color:#c084fc;">NIM</span>
+              <span class="kpi-tag" style="color:#c084fc;">Zero-Fab</span>
             </div>
-            <div style="margin-bottom:12px;">
-              <label for="cc-resume" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">Résumé (.pdf, .doc, .docx, .txt · max 5 MB) *</label>
-              <input id="cc-resume" name="resume" type="file" accept=".pdf,.doc,.docx,.txt" required style="color:var(--silver); font-size:0.86rem;" />
+          </div>
+          <div class="enterprise-card kpi-card">
+            <div class="kpi-label">TRIAL WINDOW</div>
+            <div class="kpi-bottom">
+              <span class="kpi-val mono" style="color:#34d399;" id="kpi-trial">72h</span>
+              <span class="kpi-tag" style="color:#34d399;">No Card</span>
             </div>
-            <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px; font-size:0.84rem; color:var(--silver);">
-              <label style="display:flex; gap:8px; align-items:flex-start;">
-                <input type="checkbox" name="processingConsent" value="accepted" required />
-                <span>I authorize FLASHPOINT to process my résumé and target criteria solely to scout roles and prepare materials for my review.</span>
-              </label>
-              <label style="display:flex; gap:8px; align-items:flex-start;">
-                <input type="checkbox" name="policyConsent" value="accepted" required />
-                <span>I accept the <a href="privacy.html" target="_blank">Privacy Policy</a> and <a href="terms.html" target="_blank">Terms of Service</a> (3-day cardless trial, then $6.67/month to continue).</span>
-              </label>
-            </div>
-            <input type="hidden" name="consentVersion" value="2026-12-v3-trial" />
-            <div id="cc-turnstile-container" style="margin-bottom:14px;"></div>
-            <button id="cc-intake-submit" type="submit" class="btn btn-primary">Activate 72h Trial &amp; Launch Jarvis Agent</button>
-            <div id="cc-intake-feedback" class="notice-box" style="display:none; margin-top:12px;" role="status" aria-live="polite"></div>
-          </form>
+          </div>
         </section>
 
-        <!-- TAB 01: SCOUT & OPPORTUNITIES -->
+        <!-- TAB 01: PIPELINE & SCOUT (7+5 Split matching 127.0.0.1:5178) -->
         <section id="tab-scout" class="cc-panel active">
-          <div class="cc-toolbar">
-            <input id="scout-filter" class="cc-search" type="search" placeholder="Filter matched roles by title, company, or location..." />
-            <button id="scout-run-btn" type="button" class="btn btn-primary btn-sm">Re-Run Live ATS Scout</button>
-          </div>
+          <div class="split-12">
+            <div class="enterprise-card panel-pad">
+              <div class="panel-hdr">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <h2>Authentic Pipeline Missions</h2>
+                  <span class="cc-pill-tag cc-pill-emerald mono" id="scout-active-badge">0 Active</span>
+                </div>
+                <button id="scout-run-btn" type="button" class="cc-btn-gold">Re-Run Scout</button>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                <input id="scout-filter" class="cc-input" style="flex:1; min-width:180px;" type="search" placeholder="Filter company or role..." />
+                <button id="cc-banner-start-btn" type="button" class="cc-btn-ghost">Start 3-Day Free Trial</button>
+              </div>
+              <div id="scout-status" style="font-size:0.78rem; color:#94a3b8; margin-bottom:12px;">Preparing FLASHPOINT scout...</div>
+              <div id="scout-jobs-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
 
-          <div id="scout-status" class="notice-box" style="margin-bottom:14px;">Preparing FLASHPOINT scout...</div>
-          <div id="scout-brief" class="card" style="margin-bottom:16px; display:none;">
-            <div class="card-kicker">NVIDIA NIM Readiness Brief</div>
-            <div id="scout-brief-text" style="white-space:pre-wrap; font-size:0.9rem; color:var(--platinum);"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-kicker">Live ATS Opportunity Pipeline</div>
-            <div id="scout-jobs-list" class="status-rows"></div>
+            <div class="enterprise-card panel-pad">
+              <div class="panel-hdr">
+                <h2>Mission Telemetry &amp; Document Inspector</h2>
+                <span class="cc-pill-tag mono" id="inspector-badge">SELECT MISSION</span>
+              </div>
+              <div id="inspector-empty" style="text-align:center; padding:34px 16px;">
+                <img src="assets/flashpoint-mark.svg" alt="" style="width:36px; height:42px; margin:0 auto 12px; opacity:0.65;" />
+                <div class="fp-gold-divider" style="max-width:160px; margin:0 auto 12px;"><span class="fp-gold-divider-bar"></span></div>
+                <div style="font-size:0.8rem; color:#717986; line-height:1.5;">
+                  Select a matched role from the pipeline to inspect NVIDIA NIM tailoring telemetry, résumé alignment, and pre-submit audit notes.
+                </div>
+              </div>
+              <div id="inspector-body" style="display:none;">
+                <div id="scout-brief-text" class="cc-pre" style="margin-bottom:12px;"></div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button id="inspector-open-audit-btn" type="button" class="cc-btn-gold">Open Full Audit &amp; Approve</button>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- TAB 02: PRE-SUBMIT AUDIT & TAILORING -->
+        <!-- TAB 02: PRE-SUBMIT AUDIT -->
         <section id="tab-audit" class="cc-panel">
-          <div class="cc-split">
-            <div class="card">
-              <div class="card-kicker">Pre-Submit Audit Queue</div>
-              <p style="font-size:0.86rem; color:var(--silver); margin-bottom:12px;">
-                Nothing is submitted automatically. Select a role from Scout or generate a tailored package to review every line before approving.
-              </p>
-              <div id="audit-target-meta" class="notice-box" style="margin-bottom:12px;">No role selected yet. Click "Tailor &amp; Stage" on any role in 01 / Scout.</div>
+          <div class="split-12">
+            <div class="enterprise-card panel-pad">
+              <div class="panel-hdr">
+                <h2>Pre-Submit Audit Queue</h2>
+                <span class="cc-pill-tag cc-pill-gold mono">HUMAN APPROVAL REQUIRED</span>
+              </div>
+              <div id="audit-target-meta" style="font-size:0.82rem; color:#94a3b8; margin-bottom:14px;">
+                Select any role in 01 / Pipeline &amp; Scout and click "Tailor &amp; Stage" to inspect materials here.
+              </div>
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                <button id="audit-approve-btn" type="button" class="btn btn-primary btn-sm" disabled>Approve &amp; Stage for Submission</button>
-                <button id="audit-copy-btn" type="button" class="btn btn-secondary btn-sm" disabled>Copy Package</button>
-                <button id="audit-download-btn" type="button" class="btn btn-secondary btn-sm" disabled>Download .txt</button>
+                <button id="audit-approve-btn" type="button" class="cc-btn-gold" disabled>Approve &amp; Stage for Submission</button>
+                <button id="audit-copy-btn" type="button" class="cc-btn-ghost" disabled>Copy Package</button>
+                <button id="audit-download-btn" type="button" class="cc-btn-ghost" disabled>Download .txt</button>
               </div>
             </div>
-
-            <div class="card">
-              <div class="card-kicker">Zero-Fabrication Tailored Materials</div>
+            <div class="enterprise-card panel-pad">
+              <div class="panel-hdr">
+                <h2>Zero-Fabrication Tailored Materials</h2>
+              </div>
               <div id="audit-output" class="cc-pre">Select a role to generate a tailored summary, aligned résumé bullets, cover letter draft, and fact-check notes.</div>
             </div>
           </div>
@@ -803,105 +766,126 @@
 
         <!-- TAB 03: OUTBOUND & FOLLOW-UP -->
         <section id="tab-outbound" class="cc-panel">
-          <div class="cc-split">
-            <div class="card">
-              <div class="card-kicker">Outbound Applications &amp; Status</div>
-              <p style="font-size:0.85rem; color:var(--silver); margin-bottom:12px;">
-                Track every staged or submitted application and log real employer replies (interview offers, skill tests, recruiter responses).
-              </p>
-              <div id="outbound-list" class="status-rows"></div>
+          <div class="split-12">
+            <div class="enterprise-card panel-pad">
+              <div class="panel-hdr">
+                <h2>Outbound Applications &amp; 2-Touch Radar</h2>
+              </div>
+              <div id="outbound-list" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
-
-            <div class="card">
-              <div class="card-kicker">Follow-Up Draft Generator</div>
-              <p style="font-size:0.85rem; color:var(--silver); margin-bottom:12px;">
-                Generate a zero-fabrication follow-up email for any tracked role before sending from your inbox.
-              </p>
+            <div class="enterprise-card panel-pad">
+              <div class="panel-hdr">
+                <h2>Follow-Up Draft Inspector</h2>
+              </div>
               <div id="followup-output" class="cc-pre" style="margin-bottom:10px;">Click "Draft Follow-Up" on any tracked application to generate a tailored follow-up note.</div>
-              <button id="followup-copy-btn" type="button" class="btn btn-secondary btn-sm" disabled>Copy Follow-Up Draft</button>
+              <button id="followup-copy-btn" type="button" class="cc-btn-ghost" disabled>Copy Follow-Up Draft</button>
             </div>
           </div>
         </section>
 
-        <!-- TAB 04: EMBEDDED AGENT COPILOT -->
+        <!-- TAB 04: EMBEDDED JARVIS -->
         <section id="tab-copilot" class="cc-panel">
-          <div class="card">
-            <div class="card-kicker">FLASHPOINT Embedded Agent · NVIDIA NIM</div>
-            <p style="font-size:0.86rem; color:var(--silver); margin-bottom:12px;">
-              Ask about role fit, compensation positioning, résumé gaps, or interview preparation grounded in your uploaded résumé.
-            </p>
+          <div class="enterprise-card panel-pad">
+            <div class="panel-hdr">
+              <h2>Embedded FLASHPOINT Jarvis Agent · NVIDIA NIM</h2>
+              <span class="cc-pill-tag cc-pill-emerald mono">ZERO-FABRICATION</span>
+            </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-              <button type="button" class="btn btn-secondary btn-sm cc-quick-q" data-q="Which matched role is the strongest fit for my background and why?">Best fit for me?</button>
-              <button type="button" class="btn btn-secondary btn-sm cc-quick-q" data-q="What are the top 3 résumé improvements I should approve before applying?">Top 3 résumé tweaks</button>
-              <button type="button" class="btn btn-secondary btn-sm cc-quick-q" data-q="Give me 3 likely interview questions for my top matched role and how to answer them from my experience.">Interview prep</button>
+              <button type="button" class="cc-btn-ghost cc-quick-q" data-q="Which matched role is the strongest fit for my background and why?">Best fit for me?</button>
+              <button type="button" class="cc-btn-ghost cc-quick-q" data-q="What are the top 3 résumé improvements I should approve before applying?">Top 3 résumé tweaks</button>
+              <button type="button" class="cc-btn-ghost cc-quick-q" data-q="Give me 3 likely interview questions for my top matched role and how to answer them from my experience.">Interview prep</button>
             </div>
             <div id="cc-chat-log" class="cc-chat-log">
-              <div class="cc-msg cc-msg-agent">FLASHPOINT Agent online. Ask a question or pick a quick prompt above.</div>
+              <div class="cc-msg cc-msg-agent">FLASHPOINT Jarvis online. Ask a question or pick a quick prompt above.</div>
             </div>
             <div style="display:flex; gap:8px;">
-              <input id="cc-chat-input" type="text" maxlength="1000" class="cc-search" placeholder="Ask your FLASHPOINT Agent..." />
-              <button id="cc-chat-send" type="button" class="btn btn-primary btn-sm">Send</button>
+              <input id="cc-chat-input" type="text" maxlength="1000" class="cc-input" style="flex:1;" placeholder="Ask your FLASHPOINT Jarvis Agent..." />
+              <button id="cc-chat-send" type="button" class="cc-btn-gold">Send</button>
             </div>
           </div>
         </section>
 
-        <!-- TAB 05: TRIAL & ACCESS -->
+        <!-- TAB 05: ONBOARD & LAUNCH -->
+        <section id="tab-onboard" class="cc-panel">
+          <form id="cc-intake-form" class="enterprise-card panel-pad" novalidate>
+            <div class="panel-hdr">
+              <h2>Activate 72-Hour Cardless Free Trial</h2>
+              <span class="cc-pill-tag cc-pill-emerald mono">$0 FOR 72H · NO CARD</span>
+            </div>
+            <div style="position:absolute; left:-9999px;" aria-hidden="true">
+              <label for="cc-website">Website</label>
+              <input id="cc-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+              <div>
+                <label for="cc-fullName" style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:5px;">Full Name *</label>
+                <input id="cc-fullName" name="fullName" type="text" required maxlength="120" class="cc-input" style="width:100%;" placeholder="Jordan Taylor" />
+              </div>
+              <div>
+                <label for="cc-email" style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:5px;">Email *</label>
+                <input id="cc-email" name="email" type="email" required maxlength="160" class="cc-input" style="width:100%;" placeholder="jordan@example.com" />
+              </div>
+              <div>
+                <label for="cc-targetRoles" style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:5px;">Target Role(s) *</label>
+                <input id="cc-targetRoles" name="targetRoles" type="text" required maxlength="240" class="cc-input" style="width:100%;" placeholder="Automation Engineer, Controls Systems" />
+              </div>
+              <div>
+                <label for="cc-targetComp" style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:5px;">Target Compensation *</label>
+                <input id="cc-targetComp" name="targetCompensation" type="text" required maxlength="120" class="cc-input" style="width:100%;" placeholder="$120,000 - $150,000" />
+              </div>
+              <div>
+                <label for="cc-locationPref" style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:5px;">Location Preference *</label>
+                <input id="cc-locationPref" name="locationPreference" type="text" required maxlength="160" class="cc-input" style="width:100%;" placeholder="Remote US or San Jose, CA" />
+              </div>
+              <div>
+                <label for="cc-jobUrl" style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:5px;">Sample Job URL (optional)</label>
+                <input id="cc-jobUrl" name="jobUrl" type="url" maxlength="500" class="cc-input" style="width:100%;" placeholder="https://boards.greenhouse.io/..." />
+              </div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label for="cc-resume" style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:5px;">Résumé (.pdf, .doc, .docx, .txt · max 5 MB) *</label>
+              <input id="cc-resume" name="resume" type="file" accept=".pdf,.doc,.docx,.txt" required style="color:#cbd5e1; font-size:0.82rem;" />
+            </div>
+            <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:12px; font-size:0.78rem; color:#94a3b8;">
+              <label style="display:flex; gap:8px; align-items:flex-start;">
+                <input type="checkbox" name="processingConsent" value="accepted" required />
+                <span>I authorize FLASHPOINT to process my résumé and target criteria solely to scout roles and prepare materials for my review.</span>
+              </label>
+              <label style="display:flex; gap:8px; align-items:flex-start;">
+                <input type="checkbox" name="policyConsent" value="accepted" required />
+                <span>I accept the <a href="privacy.html" target="_blank" style="color:#f4df9d;">Privacy Policy</a> and <a href="terms.html" target="_blank" style="color:#f4df9d;">Terms of Service</a> (3-day cardless trial, then $6.67/month to continue).</span>
+              </label>
+            </div>
+            <input type="hidden" name="consentVersion" value="2026-12-v3-trial" />
+            <div id="cc-turnstile-container" style="margin-bottom:12px;"></div>
+            <button id="cc-intake-submit" type="submit" class="cc-btn-gold">Activate 72h Trial &amp; Launch Jarvis Agent</button>
+            <div id="cc-intake-feedback" style="display:none; margin-top:12px; font-size:0.82rem;"></div>
+          </form>
+        </section>
+
+        <!-- TAB 06: TRIAL & ACCESS -->
         <section id="tab-billing" class="cc-panel">
-          <div class="cc-split">
-            <div class="card">
-              <div class="card-kicker">Active Trial Session</div>
-              <div id="billing-session-info" class="status-rows" style="margin-bottom:14px;"></div>
+          <div class="split-12">
+            <div class="enterprise-card panel-pad">
+              <div class="panel-hdr">
+                <h2>Active Trial Session</h2>
+              </div>
+              <div id="billing-session-info" style="font-size:0.82rem; color:#cbd5e1; margin-bottom:14px;"></div>
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                <a id="billing-stripe-link" href="https://buy.stripe.com/4gM5kDgoLbkqfEj64b5J600" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Continue After Trial ($6.67/month)</a>
-                <button id="billing-clear-btn" type="button" class="btn btn-secondary btn-sm">Clear Local Session</button>
+                <a id="billing-stripe-link" href="https://buy.stripe.com/4gM5kDgoLbkqfEj64b5J600" target="_blank" rel="noopener noreferrer" class="cc-btn-gold" style="text-decoration:none;">Continue After Trial ($6.67/month)</a>
+                <button id="billing-clear-btn" type="button" class="cc-btn-ghost">Clear Local Session</button>
               </div>
             </div>
-
-            <div class="card">
-              <div class="card-kicker">Restore Existing Session</div>
-              <p style="font-size:0.85rem; color:var(--silver); margin-bottom:12px;">
-                Paste your Order ID, Submission Timestamp, and Session Token to reconnect an active 72-hour trial or paid workspace.
-              </p>
+            <div class="enterprise-card panel-pad">
+              <div class="panel-hdr">
+                <h2>Restore Existing Session</h2>
+              </div>
               <div style="display:flex; flex-direction:column; gap:8px;">
-                <input id="restore-order-id" type="text" class="cc-search" placeholder="Order ID (e.g. fp_...)" />
-                <input id="restore-submitted-at" type="text" class="cc-search" placeholder="Submitted At ISO timestamp" />
-                <input id="restore-token" type="password" class="cc-search" placeholder="Session Token" />
-                <button id="restore-btn" type="button" class="btn btn-secondary btn-sm">Connect Session</button>
+                <input id="restore-order-id" type="text" class="cc-input" placeholder="Order ID (e.g. fp_...)" />
+                <input id="restore-submitted-at" type="text" class="cc-input" placeholder="Submitted At ISO timestamp" />
+                <input id="restore-token" type="password" class="cc-input" placeholder="Session Token" />
+                <button id="restore-btn" type="button" class="cc-btn-ghost">Connect Session</button>
               </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 06: STATUS REPORT (mirrored from FLASHPOINT v4.0 Status Report) -->
-        <section id="tab-report" class="cc-panel">
-          <div class="cc-fkpi-strip" aria-label="Pipeline status breakdown">
-            <div class="cc-kpi-card"><div class="cc-kpi-label">Applied</div><div class="cc-kpi-val" id="fkpi-applied">0</div></div>
-            <div class="cc-kpi-card"><div class="cc-kpi-label">Active</div><div class="cc-kpi-val" id="fkpi-active" style="color:var(--green);">0</div></div>
-            <div class="cc-kpi-card"><div class="cc-kpi-label">Stale &ge;14d</div><div class="cc-kpi-val" id="fkpi-stale">0</div></div>
-            <div class="cc-kpi-card"><div class="cc-kpi-label">Replies</div><div class="cc-kpi-val" id="fkpi-replies" style="color:var(--gold-bright);">0</div></div>
-            <div class="cc-kpi-card"><div class="cc-kpi-label">Interviews</div><div class="cc-kpi-val" id="fkpi-interviews" style="color:var(--gold-bright);">0</div></div>
-            <div class="cc-kpi-card"><div class="cc-kpi-label">Skill Tests</div><div class="cc-kpi-val" id="fkpi-tests">0</div></div>
-            <div class="cc-kpi-card"><div class="cc-kpi-label">Archived</div><div class="cc-kpi-val" id="fkpi-archived">0</div></div>
-          </div>
-
-          <div class="cc-split">
-            <div class="card">
-              <div class="card-kicker">Itemized Application &amp; Follow-Up Matrix</div>
-              <div id="report-cat-pills" class="cc-cat-pills"></div>
-              <div id="report-matrix-list" class="status-rows"></div>
-            </div>
-
-            <div class="card">
-              <div class="card-kicker">Executive Status &amp; Next-Action Brief</div>
-              <p style="font-size:0.85rem; color:var(--silver); margin-bottom:12px;">
-                Generate a zero-fabrication executive summary across your tracked roles, stale items, and upcoming priorities.
-              </p>
-              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-                <button id="report-generate-btn" type="button" class="btn btn-primary btn-sm">Generate Executive Report</button>
-                <button id="report-copy-btn" type="button" class="btn btn-secondary btn-sm" disabled>Copy Markdown</button>
-                <button id="report-download-btn" type="button" class="btn btn-secondary btn-sm" disabled>Download .md</button>
-              </div>
-              <div id="report-brief-output" class="cc-pre">Click "Generate Executive Report" to compile your pipeline status brief.</div>
             </div>
           </div>
         </section>
@@ -931,15 +915,14 @@
       let currentAudit = null;
       let trackerItems = [];
       let trialTimerInterval = null;
+      let sparkleEnabled = true;
 
       function loadSession() {
         try {
           const raw = localStorage.getItem(SESSION_KEY);
           if (!raw) return null;
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.orderId && parsed.sessionToken && parsed.submittedAt) {
-            return parsed;
-          }
+          if (parsed && parsed.orderId && parsed.sessionToken && parsed.submittedAt) return parsed;
         } catch (_) {}
         return null;
       }
@@ -954,9 +937,7 @@
         try {
           const raw = localStorage.getItem(key);
           trackerItems = raw ? JSON.parse(raw) : [];
-        } catch (_) {
-          trackerItems = [];
-        }
+        } catch (_) { trackerItems = []; }
       }
 
       function saveTracker() {
@@ -966,82 +947,58 @@
         renderOutbound();
       }
 
-      function computeTrackerStats() {
-        const now = Date.now();
-        const staged = trackerItems.filter((i) => i.status === "Staged (Approved)").length;
-        const applied = trackerItems.filter((i) => i.status !== "Staged (Approved)" && i.status !== "Archived").length;
-        const interviews = trackerItems.filter((i) => i.status === "Interview Offer").length;
-        const tests = trackerItems.filter((i) => i.status === "Skill Test").length;
-        const responded = trackerItems.filter((i) => i.status === "Responded").length;
-        const replies = interviews + tests + responded;
-        const archived = trackerItems.filter((i) => i.status === "Archived").length;
-        const stale = trackerItems.filter((i) => {
-          if (i.status === "Archived") return false;
-          const ts = Date.parse(i.updatedAt || "");
-          return !Number.isNaN(ts) && (now - ts) >= 14 * 86400000;
-        }).length;
-        return { staged, applied, interviews, tests, responded, replies, archived, stale };
-      }
-
       function updateMetrics() {
-        const st = computeTrackerStats();
-        document.getElementById("metric-matched").textContent = String(matchedJobs.length);
+        const staged = trackerItems.filter((i) => i.status === "Staged (Approved)").length;
+        const applied = trackerItems.filter((i) => i.status === "Applied").length;
+        const replies = trackerItems.filter((i) => ["Responded", "Interview Offer", "Skill Test"].includes(i.status)).length;
+
         document.getElementById("metric-outbound").textContent = String(trackerItems.length);
-        document.getElementById("metric-followup").textContent = String(st.replies);
-
-        const kMatched = document.getElementById("kpi-matched");
-        if (kMatched) kMatched.textContent = String(matchedJobs.length);
-        const kStaged = document.getElementById("kpi-staged");
-        if (kStaged) kStaged.textContent = String(st.staged);
-        const kApplied = document.getElementById("kpi-applied");
-        if (kApplied) kApplied.textContent = String(st.applied);
-        const kStale = document.getElementById("kpi-stale");
-        if (kStale) kStale.textContent = String(st.stale);
-        const kReplies = document.getElementById("kpi-replies");
-        if (kReplies) kReplies.textContent = String(st.replies);
-
-        renderReport();
+        document.getElementById("metric-followup").textContent = String(replies);
+        document.getElementById("badge-matched").textContent = String(matchedJobs.length);
+        document.getElementById("badge-outbound").textContent = String(trackerItems.length);
+        document.getElementById("scout-active-badge").textContent = `${matchedJobs.length} Active`;
+        document.getElementById("kpi-matched").textContent = String(matchedJobs.length);
+        document.getElementById("kpi-staged").textContent = String(staged);
+        document.getElementById("kpi-applied").textContent = String(applied);
+        document.getElementById("kpi-replies").textContent = String(replies);
       }
 
       function updateTrialCountdown() {
         const timerEl = document.getElementById("cc-trial-timer");
         const metaEl = document.getElementById("cc-trial-meta");
-        const labelEl = document.getElementById("cc-trial-label");
         const pillEl = document.getElementById("cc-mode-pill");
+        const kpiTrial = document.getElementById("kpi-trial");
 
         if (!session) {
-          labelEl.textContent = "Preview Workspace";
           timerEl.textContent = "72:00:00";
-          metaEl.textContent = "Start a 3-day free trial to activate live NIM scouting";
+          metaEl.textContent = "Preview Mode — no card required";
           pillEl.textContent = "PREVIEW MODE";
-          pillEl.className = "pill pill-blue";
+          kpiTrial.textContent = "72h";
           return;
         }
 
         if (sessionMeta && sessionMeta.paymentStatus === "paid_verified") {
-          labelEl.textContent = "Subscription Active";
-          timerEl.textContent = "PAID · $6.67/mo";
-          metaEl.textContent = "Unlimited scouting & tailoring active";
+          timerEl.textContent = "PAID · $6.67";
+          metaEl.textContent = "Subscription active";
           pillEl.textContent = "PAID VERIFIED";
-          pillEl.className = "pill pill-green";
+          kpiTrial.textContent = "PRO";
           return;
         }
 
         const endsAt = sessionMeta && sessionMeta.trialEndsAt ? Date.parse(sessionMeta.trialEndsAt) : null;
         if (!endsAt) {
           timerEl.textContent = "72h Ready";
-          metaEl.textContent = "Trial clock starts on first scout";
+          metaEl.textContent = "Starts on first scout";
           pillEl.textContent = "TRIAL READY";
-          pillEl.className = "pill pill-gold";
           return;
         }
 
         const remainingMs = endsAt - Date.now();
         if (remainingMs <= 0) {
-          timerEl.textContent = "00h 00m 00s";
-          metaEl.textContent = "Trial expired — subscribe to restore";
+          timerEl.textContent = "00:00:00";
+          metaEl.textContent = "Expired — subscribe to restore";
           pillEl.textContent = "TRIAL EXPIRED";
-          pillEl.className = "pill pill-warn";
+          kpiTrial.textContent = "0h";
           document.getElementById("cc-paywall-banner").style.display = "block";
           return;
         }
@@ -1049,21 +1006,20 @@
         const hrs = Math.floor(remainingMs / 3600000);
         const mins = Math.floor((remainingMs % 3600000) / 60000);
         const secs = Math.floor((remainingMs % 60000) / 1000);
-        timerEl.textContent = `${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
+        timerEl.textContent = `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
         metaEl.textContent = `Ends ${new Date(endsAt).toLocaleString()}`;
         pillEl.textContent = "TRIAL ACTIVE";
-        pillEl.className = "pill pill-green";
+        kpiTrial.textContent = `${hrs}h`;
       }
 
       function switchTab(tabId) {
         const titles = {
-          onboard: "00 / Onboard & Launch",
-          scout: "01 / Scout & Opportunities",
-          audit: "02 / Pre-Submit Audit",
-          outbound: "03 / Outbound & Follow-Up",
-          copilot: "04 / Embedded Agent",
-          billing: "05 / Trial & Access",
-          report: "06 / Status Report"
+          scout: "PIPELINE & SCOUT MANAGEMENT",
+          audit: "PRE-SUBMIT AUDIT & TAILORING",
+          outbound: "OUTBOUND & 2-TOUCH RADAR",
+          copilot: "EMBEDDED FLASHPOINT JARVIS",
+          onboard: "ACTIVATE 72-HOUR FREE TRIAL",
+          billing: "TRIAL & SUBSCRIPTION ACCESS"
         };
         document.querySelectorAll(".cc-nav-btn").forEach((b) => {
           const active = b.dataset.tab === tabId;
@@ -1073,14 +1029,13 @@
         document.querySelectorAll(".cc-panel").forEach((p) => {
           p.classList.toggle("active", p.id === "tab-" + tabId);
         });
-        document.getElementById("cc-topbar-title").textContent = titles[tabId] || "Command Center";
+        document.getElementById("cc-topbar-title").textContent = titles[tabId] || "COMMAND CENTER";
         document.getElementById("cc-sidebar").classList.remove("open");
       }
 
       document.querySelectorAll(".cc-nav-btn").forEach((btn) => {
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
-
       document.getElementById("cc-mobile-menu-btn").addEventListener("click", () => {
         document.getElementById("cc-sidebar").classList.toggle("open");
       });
@@ -1089,49 +1044,30 @@
         const list = document.getElementById("scout-jobs-list");
         const query = (document.getElementById("scout-filter").value || "").toLowerCase().trim();
         list.innerHTML = "";
-
-        const filtered = matchedJobs.filter((j) => {
-          if (!query) return true;
-          return `${j.company} ${j.title} ${j.location}`.toLowerCase().includes(query);
-        });
-
+        const filtered = matchedJobs.filter((j) => !query || `${j.company} ${j.title} ${j.location}`.toLowerCase().includes(query));
         if (!filtered.length) {
-          list.innerHTML = '<div class="notice-box">No matching roles found for the current filter.</div>';
+          list.innerHTML = '<div style="text-align:center; padding:26px; color:#64748b; font-size:0.82rem;">No applications matched query.</div>';
           return;
         }
-
         filtered.forEach((job) => {
           const row = document.createElement("div");
-          row.className = "status-row";
-
+          row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:8px; background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.06); flex-wrap:wrap;";
           const left = document.createElement("div");
-          const title = document.createElement("div");
-          title.className = "status-row-label";
-          title.textContent = `${job.company} — ${job.title}`;
-          const note = document.createElement("div");
-          note.className = "status-row-note";
-          note.textContent = `${job.location} · Fit Score: ${job.matchScore}%`;
-          left.appendChild(title);
-          left.appendChild(note);
-
+          left.innerHTML = `<div style="font-size:0.84rem; font-weight:600; color:#f8fafc;">${job.company} — ${job.title}</div><div style="font-size:0.74rem; color:#94a3b8; margin-top:2px;">${job.location} · Fit Score: <span class="mono" style="color:#f4df9d;">${job.matchScore}%</span></div>`;
           const actions = document.createElement("div");
-          actions.style.display = "flex";
-          actions.style.gap = "8px";
-          actions.style.flexWrap = "wrap";
-
+          actions.style.cssText = "display:flex; gap:6px;";
           const openLink = document.createElement("a");
           openLink.href = job.url;
           openLink.target = "_blank";
           openLink.rel = "noopener noreferrer";
-          openLink.className = "btn btn-secondary btn-sm";
-          openLink.textContent = "Open Posting";
-
+          openLink.className = "cc-btn-ghost";
+          openLink.style.textDecoration = "none";
+          openLink.textContent = "Open";
           const tailorBtn = document.createElement("button");
           tailorBtn.type = "button";
-          tailorBtn.className = "btn btn-primary btn-sm";
+          tailorBtn.className = "cc-btn-gold";
           tailorBtn.textContent = "Tailor & Stage";
           tailorBtn.addEventListener("click", () => tailorJob(job, tailorBtn));
-
           actions.appendChild(openLink);
           actions.appendChild(tailorBtn);
           row.appendChild(left);
@@ -1154,35 +1090,30 @@
           updateTrialCountdown();
           throw new Error(data.error || "72-hour trial expired.");
         }
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || `Agent returned ${res.status}`);
-        }
+        if (!res.ok || !data.ok) throw new Error(data.error || `Agent returned ${res.status}`);
         return data;
       }
 
       async function runScout() {
         const statusEl = document.getElementById("scout-status");
-        const briefCard = document.getElementById("scout-brief");
+        const inspectorEmpty = document.getElementById("inspector-empty");
+        const inspectorBody = document.getElementById("inspector-body");
         const briefText = document.getElementById("scout-brief-text");
 
         if (!session) {
-          document.getElementById("cc-onboarding-banner").style.display = "block";
           matchedJobs = SAMPLE_JOBS;
-          statusEl.className = "notice-box";
-          statusEl.textContent = "Showing 3 illustrative roles in Preview Mode. Submit your résumé on Start 3-Day Free Trial for live ATS scouting.";
-          briefCard.style.display = "block";
-          briefText.textContent = "• Preview Readiness Brief: Upload your résumé and target role criteria to activate live Greenhouse & Lever scouting powered by NVIDIA NIM.\n• Click 'Tailor & Stage' on any sample role to inspect the Pre-Submit Audit workflow.";
+          statusEl.textContent = "Showing 3 illustrative missions in Preview Mode. Click Start 3-Day Free Trial to activate live ATS scouting.";
+          inspectorEmpty.style.display = "none";
+          inspectorBody.style.display = "block";
+          document.getElementById("inspector-badge").textContent = "PREVIEW BRIEF";
+          briefText.textContent = "NVIDIA NIM Readiness Brief (Preview):\n• Upload your résumé and target role criteria in 05 / Onboard & Launch.\n• Click 'Tailor & Stage' on any mission to inspect zero-fabrication résumé alignment.";
           updateMetrics();
           renderJobs();
           updateTrialCountdown();
           return;
         }
 
-        document.getElementById("cc-onboarding-banner").style.display = "none";
-        statusEl.className = "notice-box";
-        statusEl.textContent = "Scouting live Greenhouse, Ashby & Lever ATS boards with FLASHPOINT Agent...";
-        sonarBegin();
-
+        statusEl.textContent = "Scouting live Greenhouse & Lever ATS boards with FLASHPOINT Jarvis...";
         try {
           const data = await callAgent({ action: "scout" });
           matchedJobs = data.matchedJobs || [];
@@ -1190,20 +1121,18 @@
             sessionMeta = sessionMeta || {};
             sessionMeta.trialEndsAt = data.trialEndsAt;
           }
-          statusEl.className = "notice-box success";
-          statusEl.textContent = `Scout complete — ${matchedJobs.length} live matching roles found.`;
+          statusEl.textContent = `Scout complete — ${matchedJobs.length} live matching missions found.`;
           if (data.agentBrief) {
-            briefCard.style.display = "block";
+            inspectorEmpty.style.display = "none";
+            inspectorBody.style.display = "block";
+            document.getElementById("inspector-badge").textContent = "LIVE BRIEF";
             briefText.textContent = data.agentBrief;
           }
           updateMetrics();
           renderJobs();
           updateTrialCountdown();
         } catch (err) {
-          statusEl.className = "notice-box warn";
           statusEl.textContent = err.message;
-        } finally {
-          sonarEnd();
         }
       }
 
@@ -1213,9 +1142,15 @@
         const approveBtn = document.getElementById("audit-approve-btn");
         const copyBtn = document.getElementById("audit-copy-btn");
         const dlBtn = document.getElementById("audit-download-btn");
+        const inspectorEmpty = document.getElementById("inspector-empty");
+        const inspectorBody = document.getElementById("inspector-body");
+        const briefText = document.getElementById("scout-brief-text");
 
-        switchTab("audit");
-        metaEl.className = "notice-box";
+        inspectorEmpty.style.display = "none";
+        inspectorBody.style.display = "block";
+        document.getElementById("inspector-badge").textContent = job.company.toUpperCase();
+        briefText.textContent = `Generating zero-fabrication tailored materials for ${job.company} — ${job.title}...`;
+
         metaEl.textContent = `Target: ${job.company} — ${job.title} (${job.location})`;
         outEl.textContent = `Generating zero-fabrication tailored materials for ${job.company}...`;
         approveBtn.disabled = true;
@@ -1223,8 +1158,9 @@
         dlBtn.disabled = true;
 
         if (!session) {
-          const samplePkg = `### Tailored Summary (Illustrative Preview)\nSystems & automation engineer experienced in PLC/robotics integration and production reliability.\n\n### Aligned Résumé Bullets\n• Automated multi-axis assembly cells and reduced changeover downtime.\n• Led cross-functional commissioning and validation under tight production schedules.\n\n### Cover Letter Draft\nDear ${job.company} Hiring Team,\nI am excited to apply for ${job.title}. My background aligns directly with your production systems roadmap...\n\n### Fact-Check Notes\nPreview sample only — start your 3-day free trial to tailor from your actual résumé.`;
+          const samplePkg = `### Tailored Summary (Illustrative Preview)\nAutomation & Controls engineer experienced in PLC/robotics integration and production reliability.\n\n### Aligned Résumé Bullets\n• Automated multi-axis assembly cells and reduced changeover downtime.\n• Led cross-functional commissioning and validation under tight production schedules.\n\n### Cover Letter Draft\nDear ${job.company} Hiring Team,\nI am excited to apply for ${job.title}...\n\n### Fact-Check Notes\nPreview sample only — activate your 72h free trial to tailor from your actual résumé.`;
           currentAudit = { job, text: samplePkg };
+          briefText.textContent = samplePkg;
           outEl.textContent = samplePkg;
           approveBtn.disabled = false;
           copyBtn.disabled = false;
@@ -1234,33 +1170,28 @@
 
         if (btn) { btn.disabled = true; btn.textContent = "Tailoring..."; }
         try {
-          const data = await callAgent({
-            action: "tailor",
-            company: job.company,
-            jobTitle: job.title,
-            jobUrl: job.url
-          });
+          const data = await callAgent({ action: "tailor", company: job.company, jobTitle: job.title, jobUrl: job.url });
           currentAudit = { job, text: data.tailoredPackage || "" };
+          briefText.textContent = currentAudit.text;
           outEl.textContent = currentAudit.text;
-          metaEl.className = "notice-box success";
           metaEl.textContent = `Ready for Pre-Submit Audit: ${job.company} — ${job.title}`;
           approveBtn.disabled = false;
           copyBtn.disabled = false;
           dlBtn.disabled = false;
         } catch (err) {
-          metaEl.className = "notice-box warn";
-          metaEl.textContent = err.message;
+          briefText.textContent = err.message;
           outEl.textContent = err.message;
         } finally {
           if (btn) { btn.disabled = false; btn.textContent = "Tailor & Stage"; }
         }
       }
 
+      document.getElementById("inspector-open-audit-btn").addEventListener("click", () => switchTab("audit"));
+
       document.getElementById("audit-approve-btn").addEventListener("click", () => {
         if (!currentAudit) return;
         const { job, text } = currentAudit;
-        const exists = trackerItems.some((i) => i.company === job.company && i.title === job.title);
-        if (!exists) {
+        if (!trackerItems.some((i) => i.company === job.company && i.title === job.title)) {
           trackerItems.unshift({
             id: "app_" + Date.now(),
             company: job.company,
@@ -1295,38 +1226,19 @@
         const list = document.getElementById("outbound-list");
         list.innerHTML = "";
         if (!trackerItems.length) {
-          list.innerHTML = '<div class="notice-box">No applications staged yet. Approve a tailored package in 02 / Pre-Submit Audit to track it here.</div>';
+          list.innerHTML = '<div style="text-align:center; padding:26px; color:#64748b; font-size:0.82rem;">No applications staged yet. Approve a tailored package in 02 / Pre-Submit Audit to track it here.</div>';
           return;
         }
-
         const statuses = ["Staged (Approved)", "Applied", "Responded", "Interview Offer", "Skill Test", "Archived"];
         trackerItems.forEach((item, idx) => {
           const row = document.createElement("div");
-          row.className = "status-row";
-          row.style.flexWrap = "wrap";
-
+          row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:8px; background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.06); flex-wrap:wrap;";
           const left = document.createElement("div");
-          const title = document.createElement("div");
-          title.className = "status-row-label";
-          title.textContent = `${item.company} — ${item.title}`;
-          const note = document.createElement("div");
-          note.className = "status-row-note";
-          note.textContent = `Updated ${new Date(item.updatedAt).toLocaleString()}`;
-          left.appendChild(title);
-          left.appendChild(note);
-
+          left.innerHTML = `<div style="font-size:0.84rem; font-weight:600; color:#f8fafc;">${item.company} — ${item.title}</div><div style="font-size:0.72rem; color:#94a3b8;">Updated ${new Date(item.updatedAt).toLocaleString()}</div>`;
           const right = document.createElement("div");
-          right.style.display = "flex";
-          right.style.gap = "8px";
-          right.style.alignItems = "center";
-
+          right.style.cssText = "display:flex; gap:6px; align-items:center;";
           const sel = document.createElement("select");
-          sel.style.background = "var(--bg-elevated)";
-          sel.style.color = "var(--platinum)";
-          sel.style.border = "1px solid var(--border-subtle)";
-          sel.style.borderRadius = "6px";
-          sel.style.padding = "6px 8px";
-          sel.style.fontSize = "0.8rem";
+          sel.className = "cc-input";
           statuses.forEach((st) => {
             const opt = document.createElement("option");
             opt.value = st;
@@ -1339,13 +1251,11 @@
             trackerItems[idx].updatedAt = new Date().toISOString();
             saveTracker();
           });
-
           const fuBtn = document.createElement("button");
           fuBtn.type = "button";
-          fuBtn.className = "btn btn-secondary btn-sm";
+          fuBtn.className = "cc-btn-ghost";
           fuBtn.textContent = "Draft Follow-Up";
           fuBtn.addEventListener("click", () => draftFollowup(item, fuBtn));
-
           right.appendChild(sel);
           right.appendChild(fuBtn);
           row.appendChild(left);
@@ -1358,23 +1268,16 @@
         const outEl = document.getElementById("followup-output");
         const copyBtn = document.getElementById("followup-copy-btn");
         copyBtn.disabled = true;
-
         if (!session) {
-          outEl.textContent = `Subject: Following up — ${item.title} application\n\nHi ${item.company} Hiring Team,\nI recently submitted my application for ${item.title} and wanted to reaffirm my interest... (Start a 3-day free trial for AI-tailored follow-ups grounded in your résumé.)`;
+          outEl.textContent = `Subject: Following up — ${item.title} application\n\nHi ${item.company} Hiring Team,\nI recently submitted my application for ${item.title} and wanted to reaffirm my interest... (Activate a 72h free trial for AI-tailored follow-ups grounded in your résumé.)`;
           copyBtn.disabled = false;
           return;
         }
-
         btn.disabled = true;
         btn.textContent = "Drafting...";
         outEl.textContent = `Drafting zero-fabrication follow-up for ${item.company}...`;
         try {
-          const data = await callAgent({
-            action: "followup",
-            company: item.company,
-            jobTitle: item.title,
-            stage: item.status
-          });
+          const data = await callAgent({ action: "followup", company: item.company, jobTitle: item.title, stage: item.status });
           outEl.textContent = data.followupDraft || "";
           copyBtn.disabled = false;
         } catch (err) {
@@ -1386,8 +1289,7 @@
       }
 
       document.getElementById("followup-copy-btn").addEventListener("click", async () => {
-        const text = document.getElementById("followup-output").textContent || "";
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(document.getElementById("followup-output").textContent || "");
         document.getElementById("followup-copy-btn").textContent = "Copied!";
         setTimeout(() => { document.getElementById("followup-copy-btn").textContent = "Copy Follow-Up Draft"; }, 1800);
       });
@@ -1406,20 +1308,14 @@
         if (!question) return;
         document.getElementById("cc-chat-input").value = "";
         appendChat("user", question);
-
         if (!session) {
-          appendChat("agent", "Preview Mode: Start your 3-day cardless free trial on the Intake page to chat with the embedded NVIDIA NIM agent using your uploaded résumé.");
+          appendChat("agent", "Preview Mode: Activate your 3-day cardless free trial in 05 / Onboard & Launch to chat with the embedded NVIDIA NIM Jarvis agent using your uploaded résumé.");
           return;
         }
-
         const sendBtn = document.getElementById("cc-chat-send");
         sendBtn.disabled = true;
         try {
-          const data = await callAgent({
-            action: "ask",
-            question,
-            matchedJobs: matchedJobs.slice(0, 5)
-          });
+          const data = await callAgent({ action: "ask", question, matchedJobs: matchedJobs.slice(0, 5) });
           appendChat("agent", data.reply || "");
         } catch (err) {
           appendChat("agent", "Error: " + err.message);
@@ -1429,31 +1325,24 @@
       }
 
       document.getElementById("cc-chat-send").addEventListener("click", () => sendChat());
-      document.getElementById("cc-chat-input").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") { e.preventDefault(); sendChat(); }
-      });
-      document.querySelectorAll(".cc-quick-q").forEach((btn) => {
-        btn.addEventListener("click", () => sendChat(btn.dataset.q));
-      });
+      document.getElementById("cc-chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendChat(); } });
+      document.querySelectorAll(".cc-quick-q").forEach((btn) => btn.addEventListener("click", () => sendChat(btn.dataset.q)));
 
       function renderSessionInfo() {
         const el = document.getElementById("billing-session-info");
         if (!session) {
-          el.innerHTML = '<div class="notice-box">No active trial session connected locally. Start a 3-day free trial or restore an existing session on the right.</div>';
+          el.textContent = "No active trial session connected locally. Activate a 3-day free trial in 05 / Onboard & Launch or restore an existing session on the right.";
           return;
         }
         el.innerHTML = `
-          <div class="status-row"><div><div class="status-row-label">Order ID</div><div class="status-row-note">${session.orderId}</div></div></div>
-          <div class="status-row"><div><div class="status-row-label">Target Roles</div><div class="status-row-note">${(sessionMeta && sessionMeta.targetRoles) || "Loading..."}</div></div></div>
-          <div class="status-row"><div><div class="status-row-label">Payment Status</div><div class="status-row-note">${(sessionMeta && sessionMeta.paymentStatus) || "trial_no_card"}</div></div></div>
+          <div><strong>Order ID:</strong> <span class="mono">${session.orderId}</span></div>
+          <div><strong>Target Roles:</strong> ${(sessionMeta && sessionMeta.targetRoles) || "Loading..."}</div>
+          <div><strong>Payment Status:</strong> <span class="mono">${(sessionMeta && sessionMeta.paymentStatus) || "trial_no_card"}</span></div>
         `;
       }
 
-      document.getElementById("billing-clear-btn").addEventListener("click", () => {
-        localStorage.removeItem(SESSION_KEY);
-        window.location.reload();
-      });
-
+      document.getElementById("billing-clear-btn").addEventListener("click", () => { localStorage.removeItem(SESSION_KEY); window.location.reload(); });
+      document.getElementById("cc-power-reset-btn").addEventListener("click", () => { localStorage.removeItem(SESSION_KEY); window.location.reload(); });
       document.getElementById("restore-btn").addEventListener("click", () => {
         const orderId = document.getElementById("restore-order-id").value.trim();
         const submittedAt = document.getElementById("restore-submitted-at").value.trim();
@@ -1464,192 +1353,19 @@
       });
 
       document.getElementById("scout-run-btn").addEventListener("click", runScout);
+      document.getElementById("cc-action-scout").addEventListener("click", () => { switchTab("scout"); runScout(); });
       document.getElementById("cc-refresh-btn").addEventListener("click", runScout);
-      document.getElementById("cc-report-jump-btn").addEventListener("click", () => switchTab("report"));
-      document.getElementById("cc-new-trial-btn").addEventListener("click", () => switchTab("onboard"));
+      document.getElementById("cc-action-onboard").addEventListener("click", () => switchTab("onboard"));
       document.getElementById("cc-banner-start-btn").addEventListener("click", () => switchTab("onboard"));
-      document.getElementById("cc-power-reset-btn").addEventListener("click", () => {
-        localStorage.removeItem(SESSION_KEY);
-        window.location.reload();
-      });
+      document.getElementById("cc-sparkle-toggle").addEventListener("click", () => { sparkleEnabled = !sparkleEnabled; });
 
-      // Sonar Radar Sweep (mirrored from FLASHPOINT v4.0 local dashboard)
-      function sonarBegin() {
-        const el = document.getElementById("sonar-overlay");
-        if (el && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          el.classList.add("active");
-        }
-      }
-      function sonarEnd() {
-        const el = document.getElementById("sonar-overlay");
-        if (el) el.classList.remove("active");
-      }
-
-      // Collapsible Sidebar (mirrored from FLASHPOINT v4.0 local dashboard)
-      (function initSidebarCollapse() {
-        const KEY = "fp_sidebar_collapsed";
-        const btn = document.getElementById("cc-sidebar-collapse-btn");
-        if (localStorage.getItem(KEY) === "1") {
-          document.body.classList.add("sidebar-collapsed");
-        }
-        if (btn) {
-          btn.addEventListener("click", () => {
-            const collapsed = document.body.classList.toggle("sidebar-collapsed");
-            localStorage.setItem(KEY, collapsed ? "1" : "0");
-          });
-        }
-      })();
-
-      // Status Report Tab (mirrored from FLASHPOINT v4.0 Status Report)
-      let activeReportFilter = "ALL";
-      let lastReportMarkdown = "";
-
-      function renderReport() {
-        const st = computeTrackerStats();
-        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
-        setTxt("fkpi-applied", st.applied);
-        setTxt("fkpi-active", st.applied + st.staged);
-        setTxt("fkpi-stale", st.stale);
-        setTxt("fkpi-replies", st.replies);
-        setTxt("fkpi-interviews", st.interviews);
-        setTxt("fkpi-tests", st.tests);
-        setTxt("fkpi-archived", st.archived);
-
-        const pillsEl = document.getElementById("report-cat-pills");
-        const listEl = document.getElementById("report-matrix-list");
-        if (!pillsEl || !listEl) return;
-
-        const cats = [
-          { key: "ALL", label: `All (${trackerItems.length})` },
-          { key: "Interview Offer", label: `Interviews (${st.interviews})` },
-          { key: "Skill Test", label: `Skill Tests (${st.tests})` },
-          { key: "Responded", label: `Responded (${st.responded})` },
-          { key: "Applied", label: `Applied (${trackerItems.filter((i) => i.status === "Applied").length})` },
-          { key: "Staged (Approved)", label: `Staged (${st.staged})` },
-          { key: "Archived", label: `Archived (${st.archived})` }
-        ];
-        pillsEl.innerHTML = "";
-        cats.forEach((c) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "cc-cat-pill" + (activeReportFilter === c.key ? " active" : "");
-          b.textContent = c.label;
-          b.addEventListener("click", () => { activeReportFilter = c.key; renderReport(); });
-          pillsEl.appendChild(b);
-        });
-
-        const rows = activeReportFilter === "ALL"
-          ? trackerItems
-          : trackerItems.filter((i) => i.status === activeReportFilter);
-        listEl.innerHTML = "";
-        if (!rows.length) {
-          listEl.innerHTML = '<div class="notice-box">No applications in this category yet. Approve a role in 02 / Pre-Submit Audit to populate your Status Report.</div>';
-          return;
-        }
-        rows.forEach((item) => {
-          const row = document.createElement("div");
-          row.className = "status-row";
-          row.style.flexWrap = "wrap";
-          const days = Math.max(0, Math.floor((Date.now() - (Date.parse(item.updatedAt || "") || Date.now())) / 86400000));
-          const left = document.createElement("div");
-          const lbl = document.createElement("div");
-          lbl.className = "status-row-label";
-          lbl.textContent = `${item.company} — ${item.title}`;
-          const note = document.createElement("div");
-          note.className = "status-row-note";
-          note.textContent = `${item.status} · ${days}d since update`;
-          left.appendChild(lbl);
-          left.appendChild(note);
-
-          const actions = document.createElement("div");
-          actions.style.display = "flex";
-          actions.style.gap = "6px";
-          const fuBtn = document.createElement("button");
-          fuBtn.type = "button";
-          fuBtn.className = "btn btn-secondary btn-sm";
-          fuBtn.textContent = "Draft Follow-Up";
-          fuBtn.addEventListener("click", () => { switchTab("outbound"); draftFollowup(item, fuBtn); });
-          actions.appendChild(fuBtn);
-          row.appendChild(left);
-          row.appendChild(actions);
-          listEl.appendChild(row);
-        });
-      }
-
-      document.getElementById("report-generate-btn").addEventListener("click", async () => {
-        const outEl = document.getElementById("report-brief-output");
-        const copyBtn = document.getElementById("report-copy-btn");
-        const dlBtn = document.getElementById("report-download-btn");
-        const genBtn = document.getElementById("report-generate-btn");
-
-        if (!session) {
-          const st = computeTrackerStats();
-          lastReportMarkdown = `# FLASHPOINT Status Report (Preview)\n\n- Matched Roles: ${matchedJobs.length}\n- Staged: ${st.staged}\n- Applied: ${st.applied}\n- Real Replies: ${st.replies}\n- Stale (>=14d): ${st.stale}\n\nStart your 3-day free trial to generate an AI-tailored executive report from NVIDIA NIM.`;
-          outEl.textContent = lastReportMarkdown;
-          copyBtn.disabled = false;
-          dlBtn.disabled = false;
-          return;
-        }
-
-        genBtn.disabled = true;
-        genBtn.textContent = "Generating...";
-        outEl.textContent = "Compiling executive pipeline report with FLASHPOINT Agent...";
-        try {
-          const data = await callAgent({
-            action: "report",
-            trackerItems: trackerItems.slice(0, 50),
-            matchedJobs: matchedJobs.slice(0, 10)
-          });
-          lastReportMarkdown = data.reportBrief || "";
-          outEl.textContent = lastReportMarkdown;
-          copyBtn.disabled = false;
-          dlBtn.disabled = false;
-        } catch (err) {
-          outEl.textContent = err.message;
-        } finally {
-          genBtn.disabled = false;
-          genBtn.textContent = "Generate Executive Report";
-        }
-      });
-
-      document.getElementById("report-copy-btn").addEventListener("click", async () => {
-        if (!lastReportMarkdown) return;
-        await navigator.clipboard.writeText(lastReportMarkdown);
-        document.getElementById("report-copy-btn").textContent = "Copied!";
-        setTimeout(() => { document.getElementById("report-copy-btn").textContent = "Copy Markdown"; }, 1800);
-      });
-
-      document.getElementById("report-download-btn").addEventListener("click", () => {
-        if (!lastReportMarkdown) return;
-        const blob = new Blob([lastReportMarkdown], { type: "text/markdown;charset=utf-8" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `FLASHPOINT_Status_Report_${new Date().toISOString().slice(0, 10)}.md`;
-        a.click();
-      });
-
-      // Gold sparkle burst on interactive nav tabs & primary buttons (with toggle + reduced-motion)
       (function initSparkle() {
-        const SPARKLE_KEY = "fp_sparkle_enabled";
-        let sparkleEnabled = localStorage.getItem(SPARKLE_KEY) !== "0";
-        const toggleBtn = document.getElementById("cc-sparkle-toggle");
-        if (toggleBtn) {
-          toggleBtn.style.opacity = sparkleEnabled ? "1" : "0.45";
-          toggleBtn.addEventListener("click", () => {
-            sparkleEnabled = !sparkleEnabled;
-            localStorage.setItem(SPARKLE_KEY, sparkleEnabled ? "1" : "0");
-            toggleBtn.style.opacity = sparkleEnabled ? "1" : "0.45";
-          });
-        }
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const canvas = document.getElementById("fp-sparkle-canvas");
         if (!canvas) return;
         const ctx = canvas.getContext("2d");
         let particles = [];
-        function resize() {
-          canvas.width = window.innerWidth;
-          canvas.height = window.innerHeight;
-        }
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
         resize();
         window.addEventListener("resize", resize);
         function burst(x, y) {
@@ -1661,27 +1377,21 @@
           }
         }
         document.addEventListener("click", (e) => {
-          const t = e.target.closest(".cc-nav-btn, .btn-primary");
-          if (t) burst(e.clientX, e.clientY);
+          if (e.target.closest(".cc-nav-btn, .cc-btn-gold, .cc-action-btn")) burst(e.clientX, e.clientY);
         });
         function tick() {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           particles = particles.filter((p) => p.life > 0.04);
           for (const p of particles) {
-            p.x += p.vx;
-            p.y += p.vy;
-            p.life *= 0.9;
+            p.x += p.vx; p.y += p.vy; p.life *= 0.9;
             ctx.fillStyle = `rgba(244, 223, 157, ${p.life})`;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
           }
           requestAnimationFrame(tick);
         }
         requestAnimationFrame(tick);
       })();
 
-      // Integrated Turnstile + 72h Trial Onboarding inside Command Center
       (function initInlineOnboarding() {
         const container = document.getElementById("cc-turnstile-container");
         if (cfg.turnstileSiteKey && container) {
@@ -1692,61 +1402,41 @@
           container.appendChild(w);
           const s = document.createElement("script");
           s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
-          s.async = true;
-          s.defer = true;
+          s.async = true; s.defer = true;
           document.head.appendChild(s);
         }
-
         const intakeForm = document.getElementById("cc-intake-form");
         const submitBtn = document.getElementById("cc-intake-submit");
         const fb = document.getElementById("cc-intake-feedback");
-
         intakeForm.addEventListener("submit", async (e) => {
           e.preventDefault();
           fb.style.display = "none";
           const fd = new FormData(intakeForm);
           const file = document.getElementById("cc-resume").files[0];
           if (!file || file.size === 0 || file.size > 5 * 1024 * 1024) {
-            fb.style.display = "block";
-            fb.className = "notice-box warn";
+            fb.style.display = "block"; fb.style.color = "#fda4af";
             fb.textContent = "Please attach a résumé file (.pdf, .doc, .docx, or .txt) under 5 MB.";
             return;
           }
-          submitBtn.disabled = true;
-          submitBtn.textContent = "Activating 72h Trial...";
+          submitBtn.disabled = true; submitBtn.textContent = "Activating 72h Trial...";
           try {
             const res = await fetch(cfg.intakeEndpoint || "/api/intake", { method: "POST", body: fd });
             const payload = await res.json();
-            if (!res.ok || !payload.ok) {
-              throw new Error((payload && payload.error) || `Server returned ${res.status}`);
-            }
-            if (!payload.sessionToken) {
-              throw new Error("Session token was not returned by intake.");
-            }
-            saveSession({
-              orderId: payload.orderId,
-              submittedAt: payload.submittedAt,
-              sessionToken: payload.sessionToken
-            });
+            if (!res.ok || !payload.ok) throw new Error((payload && payload.error) || `Server returned ${res.status}`);
+            if (!payload.sessionToken) throw new Error("Session token was not returned by intake.");
+            saveSession({ orderId: payload.orderId, submittedAt: payload.submittedAt, sessionToken: payload.sessionToken });
             intakeForm.reset();
-            if (window.turnstile && typeof window.turnstile.reset === "function") {
-              window.turnstile.reset();
-            }
-            fb.style.display = "block";
-            fb.className = "notice-box success";
+            if (window.turnstile && typeof window.turnstile.reset === "function") window.turnstile.reset();
+            fb.style.display = "block"; fb.style.color = "#34d399";
             fb.textContent = `Trial activated (${payload.orderId}). Launching Jarvis Scout...`;
             switchTab("scout");
             await boot();
           } catch (err) {
-            if (window.turnstile && typeof window.turnstile.reset === "function") {
-              window.turnstile.reset();
-            }
-            fb.style.display = "block";
-            fb.className = "notice-box warn";
+            if (window.turnstile && typeof window.turnstile.reset === "function") window.turnstile.reset();
+            fb.style.display = "block"; fb.style.color = "#fda4af";
             fb.textContent = err.message;
           } finally {
-            submitBtn.disabled = false;
-            submitBtn.textContent = "Activate 72h Trial & Launch Jarvis Agent";
+            submitBtn.disabled = false; submitBtn.textContent = "Activate 72h Trial & Launch Jarvis Agent";
           }
         });
       })();
@@ -1755,13 +1445,8 @@
         session = loadSession();
         loadTracker();
         renderOutbound();
-
         if (session) {
-          try {
-            sessionMeta = await callAgent({ action: "session" });
-          } catch (err) {
-            // If 401/404, keep sessionMeta null so paywall or error surfaces cleanly
-          }
+          try { sessionMeta = await callAgent({ action: "session" }); } catch (_) {}
         }
         renderSessionInfo();
         updateTrialCountdown();
@@ -1769,7 +1454,6 @@
         trialTimerInterval = setInterval(updateTrialCountdown, 1000);
         await runScout();
       }
-
       boot();
     })();
   </script>
