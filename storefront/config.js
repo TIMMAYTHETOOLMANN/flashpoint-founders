@@ -28,7 +28,7 @@
     priceDisplay: "$6.67",
     priceUnit: "per month after 3-day free trial",
     // Set to your live Stripe Payment Link (https://buy.stripe.com/...) for post-trial continuation
-    stripePaymentLink: "",
+    stripePaymentLink: "https://buy.stripe.com/4gM5kDgoLbkqfEj64b5J600",
     // Native Cloudflare Pages Function endpoint
     intakeEndpoint: "/api/intake",
     // Public Cloudflare Turnstile Site Key (never put TURNSTILE_SECRET_KEY here)
