@@ -202,6 +202,26 @@ test("embedded agent: intake issues sessionToken, rejects tampered tokens, scout
     const tailorJson = await tailorRes.json();
     assert.match(tailorJson.tailoredPackage, /Tailored Summary/);
 
+    // Valid ask action succeeds
+    const askRes = await agentPost({
+      request: new Request("https://example.pages.dev/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: intakeJson.orderId,
+          submittedAt: intakeJson.submittedAt,
+          sessionToken: intakeJson.sessionToken,
+          action: "ask",
+          question: "Which role fits best?"
+        })
+      }),
+      env
+    });
+    assert.equal(askRes.status, 200);
+    const askJson = await askRes.json();
+    assert.equal(askJson.ok, true);
+    assert.ok(askJson.reply);
+
     // Expired 72-hour trial returns 402 and marks trial_expired
     env.DB.rows.get(intakeJson.orderId).trial_ends_at = new Date(Date.now() - 60_000).toISOString();
     const expiredRes = await agentPost({

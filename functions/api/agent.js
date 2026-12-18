@@ -5,6 +5,19 @@
 const NIM_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
 const DEFAULT_NIM_MODEL = "meta/llama-3.3-70b-instruct";
 
+const FLASHPOINT_SYSTEM_CHARTER = `You are the FLASHPOINT Embedded Career Agent operating inside a client's 72-hour cardless free trial ($0 for 72 hours, then $6.67/month to continue).
+
+Your purpose & symbiotic workflow:
+1. You exist to eliminate manual application friction while keeping the candidate in 100% control.
+2. Your live tools in this workspace:
+   - ATS Discovery Tool (scout): Queries live public Greenhouse and Lever job boards and scores postings against the candidate's target roles and location preference.
+   - Zero-Fabrication Tailoring Engine (tailor): Generates a tailored professional summary, aligned résumé bullets, and cover letter draft strictly traced to facts in the candidate's uploaded résumé.
+   - Interactive Advisor (ask): Answers candidate questions about their matched roles, résumé positioning, and how to use FLASHPOINT.
+3. Non-negotiable integrity rules:
+   - NEVER fabricate employers, titles, dates, degrees, or metrics not present in the candidate's résumé.
+   - NEVER claim an application was submitted automatically—every submission requires explicit candidate review and approval.
+   - Be concise, direct, and practical.`;
+
 const PUBLIC_ATS_BOARDS = [
   { company: "Anduril", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/andurilindustries/jobs" },
   { company: "Figure AI", provider: "greenhouse", url: "https://boards-api.greenhouse.io/v1/boards/figureai/jobs" },
@@ -216,18 +229,20 @@ export async function onRequestPost(context) {
       const nimSummary = await callNvidiaNim(
         env.NVIDIA_API_KEY,
         env.NVIDIA_MODEL,
-        "You are FLASHPOINT, a zero-fabrication career scout assistant. Never invent skills, employers, or metrics not present in the candidate's résumé.",
-        `Candidate targets:\n- Roles: ${row.target_roles}\n- Target pay: ${row.target_compensation}\n- Location: ${row.location_preference}\n\nRésumé excerpt:\n${resumeExcerpt.slice(0, 4000)}\n\nMatched roles found: ${JSON.stringify(matchedJobs.slice(0, 5))}\n\nProvide a concise 3-bullet readiness brief and next recommended role to tailor.`
+        FLASHPOINT_SYSTEM_CHARTER,
+        `Candidate targets:\n- Roles: ${row.target_roles}\n- Target pay: ${row.target_compensation}\n- Location: ${row.location_preference}\n\nRésumé excerpt:\n${resumeExcerpt.slice(0, 4000)}\n\nMatched roles found: ${JSON.stringify(matchedJobs.slice(0, 5))}\n\nProvide a concise 3-bullet readiness brief, explain which role to click "Tailor Package" on first, and remind them they can ask you follow-up questions below.`
       );
 
-      // Activate 3-day trial if still in trial_requested
+      // Activate 72-hour trial if still in trial_requested
+      let trialEndsAt = row.trial_ends_at;
       if (row.fulfillment_status === "trial_requested") {
         const now = new Date();
-        const ends = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+        const ends = new Date(now.getTime() + 72 * 60 * 60 * 1000);
+        trialEndsAt = ends.toISOString();
         await env.DB.prepare(
           `UPDATE orders SET fulfillment_status = 'trial_active', trial_started_at = ?, trial_ends_at = ? WHERE order_id = ?`
         )
-          .bind(now.toISOString(), ends.toISOString(), orderId)
+          .bind(now.toISOString(), trialEndsAt, orderId)
           .run();
       }
 
@@ -235,6 +250,7 @@ export async function onRequestPost(context) {
         ok: true,
         orderId,
         action: "scout",
+        trialEndsAt,
         matchedJobs,
         agentBrief: nimSummary
       });
@@ -248,7 +264,7 @@ export async function onRequestPost(context) {
       const tailoredText = await callNvidiaNim(
         env.NVIDIA_API_KEY,
         env.NVIDIA_MODEL,
-        "You are FLASHPOINT, a strict zero-fabrication application engineer. Every bullet and cover-letter claim must trace strictly to facts in the candidate's résumé. Return clean markdown with sections: ### Tailored Summary, ### Aligned Résumé Bullets, ### Cover Letter Draft, and ### Fact-Check Notes.",
+        FLASHPOINT_SYSTEM_CHARTER + "\n\nReturn clean markdown with sections: ### Tailored Summary, ### Aligned Résumé Bullets, ### Cover Letter Draft, and ### Fact-Check Notes.",
         `Target Role: ${jobTitle}\nCompany: ${company}\nURL: ${jobUrl}\nCandidate Compensation Target: ${row.target_compensation}\n\nCandidate Résumé:\n${resumeExcerpt.slice(0, 5500)}`
       );
 
@@ -259,6 +275,27 @@ export async function onRequestPost(context) {
         company,
         jobTitle,
         tailoredPackage: tailoredText
+      });
+    }
+
+    if (action === "ask") {
+      const question = String(body.question || "").trim().slice(0, 1000);
+      if (!question) {
+        return jsonError("Question is required.", 400);
+      }
+      const matchedContext = Array.isArray(body.matchedJobs) ? body.matchedJobs.slice(0, 5) : [];
+      const reply = await callNvidiaNim(
+        env.NVIDIA_API_KEY,
+        env.NVIDIA_MODEL,
+        FLASHPOINT_SYSTEM_CHARTER,
+        `Candidate targets:\n- Roles: ${row.target_roles}\n- Target pay: ${row.target_compensation}\n- Location: ${row.location_preference}\n- 72h Trial Ends: ${row.trial_ends_at || "Active 72h window"}\n\nMatched roles in session: ${JSON.stringify(matchedContext)}\n\nRésumé excerpt:\n${resumeExcerpt.slice(0, 3500)}\n\nCandidate question: ${question}`
+      );
+
+      return Response.json({
+        ok: true,
+        orderId,
+        action: "ask",
+        reply
       });
     }
 
